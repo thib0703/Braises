@@ -67,7 +67,7 @@ const TECH={
  comptoir:{n:'Comptoir',a:2,s:560,r:['cartographie'],d:'Troque 3 ressources contre 1, sans limite.'},
  metallurgie:{n:'Métallurgie',a:2,s:680,r:['prospection','terrecuite'],d:'Ateliers +30 %.'},
  roues:{n:'La roue',a:2,s:750,r:['cartographie','taille'],d:'Toutes les récoltes +20 %.'},
- foyer:{n:'Le Grand Foyer',a:2,s:940,r:['metallurgie','foyers'],d:'Débloque le grand chantier du campement.'},
+ foyer:{n:'Architecture',a:2,s:940,r:['metallurgie','foyers'],d:'Permet à l’hôtel de ville de dépasser le niveau 4.'},
  peche:{n:'Pêche',a:1,s:70,r:['eclaireurs','tressage'],d:'Débloque le quai, à bâtir sur le lac.'},
  marches:{n:'Marchés',a:1,s:85,r:['transmission'],d:'Débloque le marché et les commandes, qui rapportent du renom.'},
  urbanisme:{n:'Urbanisme',a:1,s:100,r:['entreposage','transmission'],d:'Révèle les quartiers : trois bâtiments précis qui se touchent donnent un grand bonus.'},
@@ -80,7 +80,9 @@ const TECH={
  merveilles:{n:'Merveilles',a:3,s:4680,r:['foyer','vapeur'],d:'Débloque trois bâtiments uniques et spectaculaires.'},
  automates:{n:'Automates',a:3,s:6480,r:['vapeur','savoirfaire'],d:'Un poste sans colon produit quand même à moitié.'}};
 const VOC={artisans:['Artisans','Ateliers +40 %'],batisseurs:['Bâtisseurs','Constructions et améliorations −20 %'],savants:['Savants','Savoir +40 %'],recolteurs:['Récolteurs','Récoltes +20 %']};
-const FOYER=[{bois:500,bloc:40,planche:80},{pierre:3000,brique:150,corde:120},{argile:7000,lingot:220,meuble:130,lanterne:130},{minerai:14000,toile:350,ragout:350,cuivre:250,charrette:150}];
+// Hôtel de ville : s.foyer va de 0 (niveau 1, campement) à 6 (niveau 7, palais)
+const HDV=['Campement','Maison commune','Halle en bois','Mairie en pierre','Hôtel de ville','Grand hôtel de ville','Palais des Braises'],HMAX=6;
+const FOYER=[{bois:60,planche:12},{bois:220,pierre:140,planche:35,outil:14},{bois:900,pierre:800,bloc:50,corde:40,brique:35},{pierre:3000,argile:1500,brique:150,lingot:70,meuble:60},{argile:7000,minerai:5000,lingot:220,lanterne:130,meuble:130,toile:200},{bois:14000,minerai:14000,ragout:350,cuivre:250,charrette:150,toile:350}];
 const SAISONS=[['Printemps','Potagers et lin +25 %'],['Été','Carrières, glaisières, mines et quais +25 %'],['Automne','Scieries +25 %'],['Hiver','Ateliers et écoles +25 %']],DUREE=240;
 const aBat=(s,b,l=1)=>s.tuiles.some(t=>t.b===b&&t.l>=l);
 const ENVIES=[
@@ -90,6 +92,7 @@ const ENVIES=[
  ['Dans Recettes, essaie bois + pierre',s=>s.rec.outil,8],
  ['Construis une cabane',s=>aBat(s,'cabane'),8],
  ['Accueille un 5e colon',s=>s.pop>=5,8],
+ ['Améliore l’hôtel de ville au niveau 2',s=>s.foyer>=1,10],
  ['Construis un atelier et choisis sa recette',s=>s.tuiles.some(t=>t.b==='atelier'&&t.r),12],
  ['Envoie des éclaireurs',s=>s.tech.eclaireurs,10],
  ['Trouve comment faire de la corde',s=>s.rec.corde,12],
@@ -105,7 +108,7 @@ const ENVIES=[
  ['Fonds ton premier lingot',s=>s.rec.lingot,30],
  ['Obtiens +50 % de voisinage sur un bâtiment',s=>s.tuiles.some((t,i)=>t.b&&bonus(s,i,t.b,t)>=50),40],
  ['Découvre 15 recettes',s=>Object.keys(s.rec).length>=15,50],
- ['Termine le Grand Foyer',s=>s.foyer>=4,100],
+ ['Monte l’hôtel de ville au niveau 5',s=>s.foyer>=4,100],
  ['Monte un bâtiment au niveau 7',s=>s.tuiles.some(t=>t.l>=7),120],
  ['Réunis 4 quartiers en même temps',s=>quartiers(s).length>=4,120],
  ['Livre 25 commandes',s=>s.livre>=25,150],
@@ -115,9 +118,10 @@ const ENVIES=[
  ['Réunis les 8 quartiers',s=>quartiers(s).length>=8,400],
  ['Monte un bâtiment au niveau 10',s=>s.tuiles.some(t=>t.l>=10),400],
  ['Bâtis trois merveilles',s=>merveilles(s)>=3,500],
- ['Allume un deuxième Grand Foyer',s=>foyers(s)>=2,600],
- ['Allume les trois Grands Foyers',s=>foyers(s)>=3,1000],
- ['Bâtis les neuf merveilles',s=>merveilles(s)>=9,2000]];
+ ['Aie deux hôtels de ville au niveau 5',s=>foyers(s)>=2,600],
+ ['Aie trois hôtels de ville au niveau 5',s=>foyers(s)>=3,1000],
+ ['Bâtis les neuf merveilles',s=>merveilles(s)>=9,2000],
+ ['Bâtis le Palais des Braises dans les trois vallées',s=>colonies(s).filter(c=>c.foyer>=HMAX).length>=3,3000]];
 // Carte : 37 hexagones, du centre vers l'extérieur
 const DIR=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
 const TERR=['camp','foret','plaine','plaine','foret','colline','plaine',
@@ -190,7 +194,7 @@ const colonies=s=>[s,...Object.values(s.autres||{})];
 const foyers=s=>colonies(s).filter(c=>c.foyer>=4).length;
 const merveilles=s=>colonies(s).reduce((n,c)=>n+c.tuiles.filter(t=>t.b&&t.l&&BAT[t.b].mer).length,0);
 const ouverte=(s,v)=>v===s.vallee||!!s.autres[v]||foyers(s)>=(s.vallee===0||s.autres[0]?v:1);
-const liens=s=>1+.1*colonies(s).filter(c=>c!==s&&c.foyer>=4).length; // Grands Foyers des autres vallées
+const liens=s=>1+.1*colonies(s).filter(c=>c!==s&&c.foyer>=4).length; // hôtels de ville avancés des autres vallées
 function voyage(s,v){if(v===s.vallee||!ouverte(s,v))return s;const autres={...s.autres},c={...s};for(const k of [...PARTAGE,'autres'])delete c[k];autres[s.vallee]=c;const n=autres[v]||neuf();delete autres[v];for(const k of PARTAGE)if(k in s)n[k]=s[k];else delete n[k];n.autres=autres;n.vallee=v;vallee(v);return n}
 // Exploits : des paliers de plus en plus lointains, qui rapportent du renom
 const somme=(s,f)=>colonies(s).reduce((n,c)=>n+c.tuiles.reduce((m,t)=>m+(t.b?f(t):0),0),0);
@@ -204,30 +208,30 @@ const EXPL={
  quartier:['Urbaniste','quartiers en même temps',s=>quartiers(s).length,[1,3,5,8]],
  rec:['Inventeur','recettes découvertes',s=>Object.keys(s.rec).length,[5,10,16,22]],
  parf:['Perfectionniste','perfectionnements',s=>Object.values(s.parf).reduce((a,b)=>a+b,0),[5,20,50,100,200]],
- foyer:['Gardien du feu','Grands Foyers',foyers,[1,2,3]],
+ foyer:['Premier magistrat','niveaux d’hôtel de ville, toutes vallées',s=>colonies(s).reduce((n,c)=>n+c.foyer+1,0),[2,4,7,14,21]],
  merv:['Légende','merveilles',merveilles,[1,3,6,9]]};
 const rang=(s,k)=>s.exploits?.[k]||0,gainExpl=(s,k)=>[2,5,12,25,50][rang(s,k)];
 const exploitPret=(s,k)=>rang(s,k)<EXPL[k][3].length&&EXPL[k][2](s)>=EXPL[k][3][rang(s,k)];
 
-const neuf=(run=0)=>({v:3,run,t:0,at:Date.now(),pop:3,savoir:0,stock:{bois:30,vivres:15},vu:{bois:1,vivres:1},rec:{planche:1},essais:{},tech:{},tuiles:CARTE.map(()=>({})),file:[],voc:'',foyer:0,envie:0,vallee:0,parf:{},renom:0,livre:0,tir:0,cmd:[],guide:0,astuces:{},total:0,recoltes:0,exploits:{},autres:{}});
+const neuf=(run=0)=>({v:4,run,t:0,at:Date.now(),pop:3,savoir:0,stock:{bois:30,vivres:15},vu:{bois:1,vivres:1},rec:{planche:1},essais:{},tech:{},tuiles:CARTE.map(()=>({})),file:[],voc:'',foyer:0,envie:0,vallee:0,parf:{},renom:0,livre:0,tir:0,cmd:[],guide:0,astuces:{},total:0,recoltes:0,exploits:{},autres:{}});
 // Complète une partie créée avec une version plus ancienne
 function migre(s){if(!s?.v)return null;if(!('guide' in s))s.guide=99;const n=neuf(s.run);for(const k in n)if(!(k in s))s[k]=n[k];while(s.tuiles.length<CARTE.length)s.tuiles.push({});
- if(s.v<3){s.v=3;s.envie=0;while(s.envie<ENVIES.length&&ENVIES[s.envie][1](s))s.envie++}if(!s.total)s.total=s.t;for(const v in s.autres){const c=s.autres[v];for(const k of['cmd','file','essais'])c[k]=c[k]||(k==='essais'?{}:[]);while(c.tuiles.length<CARTE.length)c.tuiles.push({})}for(const c of colonies(s))for(const t of c.tuiles)if('ch' in t){if(t.ch>0)t.l++;delete t.ch;delete t.prix}vallee(s.vallee);return s}
+ if(s.v<3){s.v=3;s.envie=0;while(s.envie<ENVIES.length&&ENVIES[s.envie][1](s))s.envie++}if(!s.total)s.total=s.t;for(const v in s.autres){const c=s.autres[v];for(const k of['cmd','file','essais'])c[k]=c[k]||(k==='essais'?{}:[]);while(c.tuiles.length<CARTE.length)c.tuiles.push({})}if(s.v<4){s.v=4;for(const c of colonies(s)){rend(c,c.don);c.don=null;const N=c.tuiles.filter(t=>t.b).length,M=Math.max(0,...c.tuiles.map(t=>t.l||0));c.foyer=c.foyer>0?c.foyer+2:M>=4||N>10?2:M===3||N>6?1:0}if(s.envie>=6)s.envie++}for(const c of colonies(s))for(const t of c.tuiles)if('ch' in t){if(t.ch>0)t.l++;delete t.ch;delete t.prix}vallee(s.vallee);return s}
 const anneau=s=>s.tech.expeditions?4:s.tech.cartographie?3:s.tech.eclaireurs?2:1;
 const saison=s=>Math.floor(s.t/DUREE)%4;
 const cap=s=>80+(s.tech.entreposage?20:0)+s.tuiles.reduce((a,t)=>a+(t.b==='entrepot'?60*t.l:0),0)+40*parf(s,'stock');
 const loge=(s,i)=>{const t=s.tuiles[i];return t.b!=='cabane'?0:Math.max(1,2*t.l+1-totGene(s,i,'cabane')+(s.tech.foyers?1:0)+VOIS[i].reduce((n,j)=>n+(s.tuiles[j].b==='jardin'?Math.min(5,s.tuiles[j].l):0),0))};
 const places=s=>4+s.tuiles.reduce((n,t,i)=>n+loge(s,i),0)+(aQ(s,'bourg')?6:0)+2*parf(s,'logis');
 const NIVMAX=10;
-// Nombre maximum de chaque bâtiment, selon l'étape du Grand Foyer (0 à 4)
-const LIMITE={scierie:[2,3,3,4,5],potager:[2,3,3,4,5],carriere:[1,2,2,3,3],cabane:[4,5,6,8,10],liniere:[1,2,2,3,3],atelier:[2,3,4,5,6],entrepot:[1,2,2,3,4],ecole:[1,2,2,3,4],glaisiere:[1,1,2,2,3],mine:[1,2,2,3,3],quai:[1,2,2,3,4],moulin:[1,1,2,2,3],jardin:[1,2,2,3,3],marche:[1,1,1,2,2],forge:[1,1,2,2,2]};
+// Nombre maximum de chaque bâtiment, selon le niveau de l'hôtel de ville (1 à 7)
+const LIMITE={scierie:[1,2,2,2,3,3,4],potager:[1,1,2,2,3,3,4],carriere:[1,1,1,2,2,3,3],cabane:[2,2,3,4,4,6,8],atelier:[1,1,2,2,3,4,5],liniere:[0,1,1,1,2,2,2],entrepot:[0,1,1,2,2,3,3],ecole:[0,1,1,1,2,2,3],glaisiere:[0,0,1,1,1,1,2],quai:[0,0,1,1,1,2,3],mine:[0,0,0,1,1,2,2],jardin:[0,0,0,1,1,2,2],marche:[0,0,0,1,1,1,1],moulin:[0,0,0,0,1,1,2],forge:[0,0,0,0,1,1,1]};
 const nombre=(s,b)=>s.tuiles.filter(t=>t.b===b).length,limite=(s,b)=>LIMITE[b]?LIMITE[b][s.foyer]:1,complet=(s,b)=>nombre(s,b)>=limite(s,b);
-// Chaque étape du Grand Foyer exige des bâtiments développés : [combien, à quel niveau]
-const REQF=[[5,3],[5,5],[6,6],[6,7]];
+// Chaque niveau de l'hôtel de ville exige des bâtiments développés : [combien, à quel niveau]
+const REQF=[[2,2],[4,3],[5,5],[6,6],[7,7],[8,8]];
 const combien=(s,l)=>s.tuiles.filter(t=>t.b&&t.l>=l).length;
-const pretFoyer=s=>s.foyer<4&&combien(s,REQF[s.foyer][1])>=REQF[s.foyer][0];
+const pretFoyer=s=>s.foyer<HMAX&&(s.foyer<3||!!s.tech.foyer)&&combien(s,REQF[s.foyer][1])>=REQF[s.foyer][0];
 const pretMerv=(s,b)=>!BAT[b].req||s.tuiles.some(t=>t.b===BAT[b].req&&t.l>=8);
-const niveauMax=s=>[4,6,7,8,10][s.foyer];
+const niveauMax=s=>[2,3,5,6,7,8,10][s.foyer];
 const postes=t=>BAT[t.b]&&(BAT[t.b].p||t.b==='atelier')?Math.min(t.l,5)+1:0;
 const libres=s=>s.pop-s.tuiles.reduce((a,t)=>a+(t.w||0),0);
 const a=(s,k)=>s.stock[k]||0;
@@ -236,12 +240,12 @@ const paie=(s,c)=>{for(const k in c)s.stock[k]=a(s,k)-c[k]};
 const donne=(s,k,n)=>{s.stock[k]=a(s,k)+n;if(n>0)s.vu[k]=1};
 // Coût pour passer du niveau l au niveau l+1. Les matières premières font plus que doubler à chaque niveau,
 // les objets fabriqués montent plus doucement ; de nouvelles matières s'ajoutent en route.
-const EXTRA=[null,{outil:4},{brique:10,bloc:4},{lingot:8,corde:10},{cuivre:10,meuble:6},{brique:80,cuivre:30},{verre:90,lanterne:45},{engrenage:90,livre:75},{mecanisme:90,chaudiere:80},{automate:110,vitrail:120}];
+const EXTRA=[null,{outil:4},{outil:8,corde:6},{brique:12,bloc:8},{brique:25,meuble:8},{brique:80,cuivre:30},{verre:90,lanterne:45},{engrenage:90,livre:75},{mecanisme:90,chaudiere:80},{automate:110,vitrail:120}];
 function cout(s,b,l=0){const B=BAT[b],c={},m=(l||B.mer?DURM[s.vallee]:1)*(s.voc==='batisseurs'?.8:1)*(l||B.mer?1-.1*((s.tech.charpentiers?1:0)+(s.tech.corporation?1:0)+(s.tech.grues?1:0)):1);
  const brut=1.9**Math.min(l,4)*2.7**Math.max(0,l-4),fin=1.65**l,base={...B.c};
  if(l>=2)for(const k of['bois','pierre'])base[k]=Math.max(base[k]||0,12);if(l>=5){base.argile=Math.max(base.argile||0,5);base.minerai=Math.max(base.minerai||0,5)}
  for(const k in base)c[k]=base[k]*(BRUT.includes(k)?brut:fin);
- const x=l===1&&(b==='potager'||b==='liniere')?{panier:4}:EXTRA[l];if(x)for(const k in x)c[k]=(c[k]||0)+x[k];
+ const x=l===2&&(b==='potager'||b==='liniere')?{panier:8}:EXTRA[l];if(x)for(const k in x)c[k]=(c[k]||0)+x[k];
  for(const k in c)c[k]=Math.ceil(c[k]*m);return c}
 // Prix réel de l'amélioration en cours (une récompense peut en offrir la moitié)
 const prixAm=(s,t)=>{const c=cout(s,t.b,BAT[t.b].mer?0:t.l);if(s.demi>0&&!BAT[t.b].mer)for(const k in c)c[k]=Math.ceil(c[k]/2);return c};
@@ -302,5 +306,5 @@ const J={
  fabrique(s,r,n){const c={};for(const k in REC[r].i)c[k]=REC[r].i[k]*n;if(!s.rec[r]||!peut(s,c))return;paie(s,c);const f=s.file.find(f=>f.r===r);f?f.n+=n:s.file.push({r,n,reste:REC[r].t});return true},
  annule(s,i){const f=s.file[i];if(!f)return;for(const k in REC[f.r].i)donne(s,k,REC[f.r].i[k]*f.n);s.file.splice(i,1);return true},
  troc(s,x,y){if(!s.tech.comptoir||x===y||a(s,x)<15)return;s.stock[x]-=15;donne(s,y,5);return true},
- chantier(s){if(!s.tech.foyer||!pretFoyer(s))return;const c=coutFoyer(s);s.don=s.don||{};const v=verse(s,c,s.don);if(!v.fini)return v.n>0?'verse':undefined;rend(s,s.don,c);s.don=null;s.foyer++;return 'monte'}};
-if(typeof module!=='undefined')module.exports={RES,REC,BAT,TECH,FOYER,CARTE,ENVIES,neuf,pas,avance,J,cap,places,libres,cout,coutColon,postes,a,anneau,peut,NIVMAX,vitesse,migre,quartiers,QUART,TRI,vallee,bonus,donneA,coutParf,PARF,TER,VOIS,capBat,produit,GENE,genes,complet,limite,nombre,charge,envoie,arrivages,carac,niveauMax,pretFoyer,pretMerv,REQF,combien,prixAm,manque,libres,voyage,ouverte,foyers,merveilles,coutTech,coutFoyer,EXPL,exploitPret,VALLEES};
+ chantier(s){if(!pretFoyer(s))return;const c=coutFoyer(s);s.don=s.don||{};const v=verse(s,c,s.don);if(!v.fini)return v.n>0?'verse':undefined;rend(s,s.don,c);s.don=null;s.foyer++;return 'monte'}};
+if(typeof module!=='undefined')module.exports={RES,REC,BAT,TECH,FOYER,CARTE,ENVIES,neuf,pas,avance,J,cap,places,libres,cout,coutColon,postes,a,anneau,peut,NIVMAX,vitesse,migre,quartiers,QUART,TRI,vallee,bonus,donneA,coutParf,PARF,TER,VOIS,capBat,produit,HDV,HMAX,LIMITE,GENE,genes,complet,limite,nombre,charge,envoie,arrivages,carac,niveauMax,pretFoyer,pretMerv,REQF,combien,prixAm,manque,libres,voyage,ouverte,foyers,merveilles,coutTech,coutFoyer,EXPL,exploitPret,VALLEES};
