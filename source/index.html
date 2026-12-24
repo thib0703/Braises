@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Braises, la colonie</title>
+<script>
+/* Anciens iPhone : détection, fenêtres de dialogue, message lisible en cas d'erreur */
+(function(){
+ var m=/(?:iPhone|iPad|iPod).* OS (\d+)_/.exec(navigator.userAgent),h=document.documentElement;
+ window.VIEUX=!!(m&&+m[1]<14)||/[?&]vieux/.test(location.search);
+ window.onerror=function(t,f,l){if(document.getElementById('panne')||/ResizeObserver|Script error/.test(t))return;var d=document.createElement('div');d.id='panne';d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#fff4dc;border:3px solid #b06c3d;border-radius:14px;padding:12px;font:15px sans-serif;color:#54281a';d.appendChild(document.createTextNode('Petit souci au chargement. Recharge la page. Si ça continue, envoie une photo de ce message : '+t+' (ligne '+l+', iOS '+(m?m[1]:'?')+')'));(document.body||h).appendChild(d)};
+ document.addEventListener('DOMContentLoaded',function(){
+  var f=document.createElement('div');f.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';f.appendChild(document.createElement('div'));f.appendChild(document.createElement('div'));document.body.appendChild(f);if(f.scrollHeight!==1||window.VIEUX)h.className+=' sansgap';document.body.removeChild(f)});
+})();
+</script>
+<meta name="claude:search" content="Jeu de stratégie et de gestion de colonie en français, calme et sans échec possible. On place des bâtiments sur une carte d'hexagones, on découvre des recettes, on recherche des technologies et on accueille des colons. Carte à cases avec de petits bâtiments peints aux toits de tuiles, interface en bois et parchemin. Bonus de voisinage, quartiers, commandes sans délai et merveilles. City builder, idle game, jeu de craft.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Braises"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#b06c3d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Bois et parchemin : barres en bois foncé, contenus sur papier, carte posée dans une prairie */
+:root{color-scheme:light;--bois:repeating-linear-gradient(1deg,#0000 0 5px,#5a2f1230 5px 6px),linear-gradient(#c17c49,#a05f34);--plaque:linear-gradient(#fdecc9,#f6dcae);--papier:#f7e3bd;--pan:#fef3db;--car:#fbe3b8;--bord:#c98f56;--ink:#54281a;--dou:#7a4f38;--feu:#cc5424;--ok:#3a7328;--creme:#fff4dc;--titre:"Baloo 2",Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--papier);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;font:600 16px/1.4 Nunito,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,44%) auto minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+h2,h3,p{margin:0}h2{font:800 23px/1.15 var(--titre)}h3{font:700 18px/1.2 var(--titre)}
+button,select{font:inherit;color:inherit;border:1.5px solid #b97a45;border-radius:15px;min-height:46px;padding:5px 14px 8px;background:var(--car);font:700 17px/1.2 var(--titre);box-shadow:inset 0 -4px #d9a566,inset 0 1px #ffffffb0;cursor:pointer;touch-action:manipulation}button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 -2px #d9a566}select{padding-block:6px}
+.l>button{white-space:nowrap;flex:none}.l>.nom{white-space:normal;flex:1}button.go{background:var(--feu);color:#fff;border-color:#8f3510;box-shadow:inset 0 -4px #9c3a12,inset 0 1px #ffffff70}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2f7fb8;outline-offset:-3px}
+small,.d{font-size:14px;color:var(--dou)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:6px;background:var(--bois);box-shadow:inset 0 1px #ffffff50,0 2px #7a4320;position:relative;z-index:1}header>div{background:var(--plaque)}
+.tete{display:flex;padding:5px 12px 3px;align-items:center;white-space:nowrap;font-size:15px;border-radius:13px 13px 0 0;box-shadow:inset 0 2px #a8683a40}.tete>*+*{border-left:1.5px solid #dcb27c;padding-left:9px;margin-left:9px}.tete b:first-child{font:800 21px/1 var(--titre)}.tete span:last-child{margin-left:auto;border:0;font-weight:700}
+#res{display:flex;overflow-x:auto;padding:2px 12px 6px;border-radius:0 0 13px 13px;font-size:14px;white-space:nowrap;scrollbar-width:none}
+#res span{flex:none}#res span+span{border-left:1.5px solid #dcb27c;padding-left:9px;margin-left:9px}#res b{font-variant-numeric:tabular-nums}.plein b{color:#b8430f}
+i.p{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}i.im{width:22px;height:22px;border-radius:0;margin-right:4px;vertical-align:-6px}h3 i.im{width:40px;height:40px;margin-right:8px;vertical-align:-14px}button i.im{width:26px;height:26px;vertical-align:-8px}h2 i.im{width:36px;height:36px;margin-right:8px;vertical-align:-11px}.l>h2{white-space:nowrap;flex:none}.l>h2+*{text-align:right}#onglets i.im{display:block;width:30px;height:30px;margin:0 auto 1px}#onglets button{line-height:1.2}@media(max-width:480px){.xl{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#onglets button{font-size:14px}}
+#cadre{background:radial-gradient(circle at 50% 45%,#a3c46d,#7fa851 55%,#5f8a41);position:relative;display:grid;grid-template-rows:auto minmax(0,1fr)}#zoom{box-shadow:inset 0 -4px #e3bd86,0 2px 4px #0003;position:absolute;right:10px;bottom:10px;background:var(--creme)}.bu,.bu *{pointer-events:auto!important}.bu{cursor:pointer}.bu>g{animation:flotte .9s infinite alternate ease-in-out}@keyframes flotte{to{transform:translateY(-2.5px)}}.vole{position:fixed;z-index:5;pointer-events:none}.vole i.im{width:30px;height:30px;margin:0}.gagne{position:fixed;z-index:5;pointer-events:none;font:800 22px var(--titre);color:#fff;text-shadow:0 0 4px #46290f,0 2px 3px #46290f,0 0 2px #46290f}
+#tout:not([hidden])+#notif{bottom:66px}#tout{position:absolute;left:10px;bottom:10px;background:var(--feu);color:#fff;border-color:#8f3510;box-shadow:inset 0 -4px #9c3a12,0 2px 4px #0003}#tout[hidden]{display:none}.jauge{height:12px;border-radius:6px;background:var(--car);overflow:hidden}.jauge i{display:block;height:100%;background:#e8a02c}.jauge .max{background:var(--feu)}.afaire{background:#ffe9a8;border-radius:12px;padding:10px 12px;font-weight:700}
+#notif{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 150px);display:flex;align-items:center;gap:4px;text-align:left;font-size:15px;background:var(--creme);animation:entre .3s}#notif[hidden]{display:none}#notif i.im{flex:none}@keyframes entre{from{transform:translateY(20px);opacity:0}}#aide:empty{display:none}#aide{margin:8px 10px 4px;grid-row:1;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--creme);box-shadow:0 2px #0003;border-radius:14px;padding:4px 4px 4px 12px;font-weight:700;font-size:15px}
+#carte{touch-action:manipulation;width:100%;height:100%;display:block;grid-row:2}#carte .v{font-size:12px;fill:var(--c,#fff)!important;paint-order:stroke;stroke:#46290f;stroke-width:3.5px;stroke-linejoin:round}#carte .c{cursor:pointer;outline:none}#carte g *{pointer-events:none}#carte .c>polygon{pointer-events:auto}.vg{object-fit:contain;flex:none}.ti{display:flex;gap:12px;align-items:center}#carte text{font:800 10px Nunito,sans-serif;text-anchor:middle;pointer-events:none}
+#carte .c:focus-visible polygon{stroke:#fff;stroke-width:3}
+</style>
+<header><div class="tete" id="tete"></div><div id="res" tabindex="0" aria-label="Ressources"></div></header>
+<div id="cadre"><svg id="carte" viewBox="-186 -164 372 328" role="group" aria-label="Carte de la colonie"></svg><button id="zoom" data-a="zoom">Zoom</button><div id="aide"></div><button id="tout" data-a="tout" hidden>Tout récolter</button><button id="notif" hidden></button></div>
+<style>
+#onglets{display:grid;grid-template-columns:repeat(5,auto);background:var(--plaque);border:6px solid #b06c3d;border-image:var(--bois) 6;box-shadow:0 -2px #7a4320,0 2px #7a4320;position:relative;z-index:1}
+#onglets button{border:0;border-radius:0;background:none;box-shadow:none;transform:none;padding:4px 2px 5px;font-size:15px}#onglets button+button{box-shadow:inset 1.5px 0 #dcb27c}#onglets button[aria-selected=true]{background:var(--creme);border-radius:13px;margin:-4px 0;box-shadow:0 0 0 2px #a5642f,0 3px 0 1px #7a4320;position:relative}
+#panneau{overflow-y:auto;padding:12px 16px 28px;display:grid;gap:10px;align-content:start}
+.envie{font-size:15px;color:var(--dou)}.envie b{color:var(--ink)}
+.k{background:var(--pan);border:2px solid var(--bord);border-radius:16px;padding:12px;display:grid;gap:8px}.l{display:flex;gap:8px;align-items:center;justify-content:space-between}.w{display:flex;flex-wrap:wrap;gap:8px}
+.w button{padding:6px 12px 8px}.niv{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.niv i{height:8px;border-radius:3px;background:var(--car)}.niv .bl{opacity:.35}.niv .f{background:var(--ok)}.nom{border:0;background:none;box-shadow:none;padding-left:0;text-align:left;flex:1}.cout{font-size:14px;display:flex;flex-wrap:wrap;gap:2px 12px}.non{color:#b02f12}.oui{color:var(--ok)}
+.on{outline:3px solid var(--feu);outline-offset:-3px;background:#ffe9bd}.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+#mot{position:fixed;left:16px;right:16px;top:76px;display:grid;gap:6px;justify-items:center;pointer-events:none}
+#mot div{background:var(--creme);border:2px solid var(--bord);box-shadow:0 3px #0003;font-weight:700;padding:7px 14px;border-radius:14px;max-width:480px}
+dialog{background:var(--pan);color:var(--ink);border:5px solid #b06c3d;border-radius:20px;max-width:min(400px,calc(100% - 32px));padding:18px}dialog::backdrop{background:#2b180aa0}.accueil{display:block;width:calc(100% + 36px);margin:-18px -18px 12px;aspect-ratio:3/2;object-fit:cover}dialog p{margin:8px 0 14px}dialog[open]{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain}textarea{-webkit-user-select:text;user-select:text}textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--car);border:2px solid var(--bord);border-radius:12px;padding:10px;resize:none}
+/* Guide : halo sur l'élément à toucher, bulle dans l'autre moitié de l'écran */
+#halo{position:fixed;border-radius:16px;box-shadow:0 0 0 4px #ffd34f,0 0 0 200vmax #2b180a75;pointer-events:none;z-index:3;transition:left .25s,top .25s,width .25s,height .25s;animation:bat 1.2s infinite alternate}@keyframes bat{to{box-shadow:0 0 0 8px #ffd34f,0 0 0 200vmax #2b180a75}}
+#bulle{position:fixed;left:12px;right:12px;max-width:480px;margin:auto;z-index:4;background:var(--creme);border:3px solid #b06c3d;border-radius:18px;padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;box-shadow:0 6px 18px #0004}
+#bulle i.im{width:58px;height:58px;margin:0;align-self:start}#bulle .w{grid-column:1/-1;justify-content:space-between;align-items:center}#bulle small{font-size:14px}#bulle .nu{background:none;border:0;box-shadow:none;color:var(--dou);padding-inline:4px}#halo[hidden],#bulle[hidden]{display:none}
+.nouv{position:relative}.nouv::after{content:"";position:absolute;top:3px;left:calc(50% + 11px);width:12px;height:12px;border-radius:50%;background:#4e9a37;border:2px solid var(--creme)}
+.plus{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}.plus span{display:flex;align-items:center;gap:5px}.secours{display:none}.secours[open]{display:block;position:fixed;z-index:9;left:0;right:0;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);margin:0 auto;width:calc(100% - 32px);max-width:400px;box-shadow:0 0 0 200vmax #2b180aa0}
+.sansgap .w>*,.sansgap .cout>*,.sansgap .plus>*{margin:0 8px 8px 0}.sansgap .l>*+*,.sansgap .ti>*+*,.sansgap #notif>*+*{margin-left:10px}.sansgap .plus span>*{margin-right:5px}.sansgap .vers button b{margin-left:8px}.vers{display:grid;gap:7px}.vers button{width:100%;min-height:30px;padding:0;border:0;background:none;box-shadow:none;display:flex;align-items:center;font:600 15px Nunito,sans-serif;text-align:left}.vers button.non{color:#b02f12}.vers button.oui{color:var(--ok)}.vers span{flex:1}.vers .jauge{height:7px;display:flex}.vers .jauge i{flex:none;background:#4e9a37}.vers .jauge .dispo{background:#e8a02c}.grande{border-color:#c98a12;background:#fff0c4}.ex{display:grid;gap:3px}.et{color:#c98a12;letter-spacing:1px}.cout button{min-height:32px;padding:2px 0;border:0;background:none;box-shadow:none;font:inherit;color:#b02f12;text-decoration:underline dotted;text-underline-offset:3px}
+@media(min-width:900px){body{grid-template:auto auto minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr)}header{grid-column:1/-1}#cadre{grid-area:2/1/4/2}#onglets{grid-area:2/2}#panneau{grid-area:3/2}}
+</style>
+<nav id="onglets" role="tablist"></nav>
+<main id="panneau"></main>
+<div id="mot" role="status"></div>
+<div id="halo" hidden></div><div id="bulle" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+/* <dialog> n'existe pas avant iOS 15.4 */
+(function(){var d=document.getElementById('dlg');if(d.showModal&&!window.VIEUX)return;d.className='secours';
+ Object.defineProperty(d,'open',{get:function(){return d.hasAttribute('open')}});
+ d.showModal=function(){d.setAttribute('open','')};d.close=function(){d.removeAttribute('open');setTimeout(function(){d.dispatchEvent(new Event('close'))},0)}})();
+</script>
+<script src="jeu.js?v=11"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+// iOS 13 et plus ancien ne lisent pas le WebP
+const EXT=window.VIEUX?'png':'webp';
+const COUL={bois:'#b9814f',vivres:'#e5566d',pierre:'#a9a9b8',fibre:'#8fb4f0',argile:'#d08a68',minerai:'#4fb8a0',planche:'#e0b070',outil:'#c9c2a0',corde:'#e8dba8',panier:'#c99a50',charbon:'#77707f',brique:'#d8553a',poterie:'#e39a72',bloc:'#cfd0dc',ragout:'#f0a040',toile:'#eee6f5',meuble:'#a5683c',lingot:'#f08a5a',cuivre:'#ffab7d',lanterne:'#ffe08a',charrette:'#c08bd8',verre:'#a8e6ee',livre:'#7b8fe0',engrenage:'#d9a441',mecanisme:'#b3c36a',vitrail:'#ff7fb0',chaudiere:'#9c6f5a',automate:'#6fd0d0',savoir:'#c9a3ff'};
+const FOND={camp:'#d39a63',foret:'#6f9a52',plaine:'#b3bf66',colline:'#b9ada2',argile:'#e3ba93',montagne:'#8792a6',eau:'#4f9fce'};
+// Petites formes : drapeaux, lanternes, flèche d'amélioration
+const P=(d,c)=>`<path d="${d}" fill="${c}"/>`,R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`,O=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+// Bâtiments : images de 224 px, [largeur, hauteur] sur la carte
+const IMG={'hdv-3':[45.9,53.0],'hdv-2':[48.0,45.0],'hdv-1':[45.2,42.0],'hdv-6':[51.3,70.0],'hdv-5':[47.6,60.0],'hdv-4':[43.9,56.0],'jardin-3':[39.2,47.0],'forge-3':[49.5,47.0],'marche-3':[51.0,36.1],'forge-2':[51.0,46.5],'jardin-2':[45.0,47.0],'marche-2':[51.0,33.4],'ecole-3':[37.4,47.0],'glaisiere-3':[45.2,47.0],'entrepot-3':[44.3,47.0],'moulin-3':[41.4,52.0],'mine-3':[38.0,47.0],'quai-3':[38.8,47.0],'ecole-2':[38.8,47.0],'glaisiere-2':[51.0,46.5],'entrepot-2':[51.0,47.0],'moulin-2':[41.4,52.0],'mine-2':[43.1,47.0],'quai-2':[43.7,47.0],'carriere-3':[45.2,47.0],'potager-3':[39.2,47.0],'scierie-3':[47.6,47.0],'atelier-3':[49.7,47.0],'cabane-3':[46.2,47.0],'liniere-3':[46.0,47.0],'carriere-2':[47.8,47.0],'potager-2':[41.1,47.0],'scierie-2':[49.7,47.0],'atelier-2':[49.5,47.0],'cabane-2':[47.6,47.0],'liniere-2':[47.8,47.0],'t-foret':[34.5,40.0],'t-plaine':[24.3,24.0],'t-colline':[33.4,30.0],'t-argile':[31.0,28.0],'t-montagne':[43.5,42.0],'t-eau':[25.9,30.0],'t-camp':[50.0,37.3],'t-foyer':[41.9,54.0],scierie:[46.3,42.0],potager:[40.7,42.0],carriere:[48.0,42.0],cabane:[47.2,42.0],liniere:[47.5,42.0],atelier:[42.8,42.0],entrepot:[48.0,42.0],ecole:[35.1,42.0],glaisiere:[48.0,40.7],mine:[42.0,42.0],quai:[45.0,42.0],moulin:[37.7,49.0],jardin:[43.2,42.0],marche:[43.5,42.0],forge:[39.8,42.0],observatoire:[40.1,49.0],phare:[28.2,49.0],horloge:[29.9,49.0]};
+// Apparences : base, « -2 » dès le niveau 5, « -3 » au niveau 10 ; chargées seulement quand elles servent
+const vue=(b,l)=>l>=10&&IMG[b+'-3']?b+'-3':l>=5&&IMG[b+'-2']?b+'-2':b;
+for(const b in IMG){if(/-[23]$/.test(b)||/^hdv/.test(b))continue;const im=new Image();im.src=`img/${b}.${EXT}`;IMG[b].im=im}
+const decor=(t,i)=>`<g transform="translate(${[0,-2,2][i%3]} ${t==='plaine'||t==='eau'?[-3,-8,-5][i%3]:-1}) scale(${i%2?-1:1} 1)">${sprite('t-'+t)}</g>`,imgHdv=n=>n?'hdv-'+n:'t-camp';
+const sprite=b=>`<image href="img/${b}.${EXT}" x="${-IMG[b][0]/2}" y="${16-IMG[b][1]}" width="${IMG[b][0]}" height="${IMG[b][1]}"/>`,vign=(b,t=64)=>`<img class="vg" src="img/${b}.${EXT}" alt="" width="${t}" height="${t}" decoding="sync">`;
+let S,sel=0,tab='lieu',mode=null,zoom=false,choix=[],troc=['bois','pierre'],doigt=false,pret=false;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Icônes de ressources : planches de 4 colonnes, dans l'ordre ; carré de couleur si l'image n'existe pas encore
+const PLANCHES=[['res1',4,['bois','vivres','pierre','fibre','argile','minerai','planche','outil','corde','panier','charbon','brique','poterie','bloc','ragout','toile']],['res2',3,['meuble','lingot','cuivre','lanterne','charrette','verre','livre','engrenage','mecanisme','vitrail','chaudiere','automate']],['res3',3,['savoir','renom','colon','troc','s0','s1','s2','s3','lieu','recettes','commandes','colonie']]],ICO={};
+for(const[f,l,ks]of PLANCHES){new Image().src=`img/${f}.${EXT}`;ks.forEach((k,i)=>ICO[k]=`background:url(img/${f}.${EXT}) ${(i%4)*100/3}% ${Math.floor(i/4)*100/(l-1)}%/400% ${l*100}%`)}
+const ICOS=(k,x,y,t)=>{const p=PLANCHES.find(p=>p[2].includes(k)),i=p[2].indexOf(k);return `<svg x="${x}" y="${y}" width="${t}" height="${t}" viewBox="${i%4*88} ${Math.floor(i/4)*88} 88 88"><image href="img/${p[0]}.${EXT}" width="352" height="${p[1]*88}"/></svg>`};
+const pas1=x=>`<i class="p${ICO[x]?' im':''}" style="${ICO[x]||'background:'+COUL[x]}"></i>`;
+const f=n=>Math.floor(n+1e-6);
+const dit=(m,ms=2600)=>{const d=document.createElement('div');d.textContent=m;$('mot').append(d);while($('mot').children.length>2)$('mot').firstChild.remove();setTimeout(()=>d.remove(),ms)};
+const prix=c=>'<div class="cout">'+Object.keys(c).map(k=>{const x=`${pas1(k)}${RES[k]} ${Math.min(f(a(S,k)),c[k])}/${c[k]}`;return a(S,k)>=c[k]?`<span>${x}</span>`:`<button class="non" data-a="source" data-k="${k}">${x}</button>`}).join('')+'</div>';
+const nb=n=>n>=10000?(n/1000).toFixed(n<100000?1:0).replace('.',',').replace(',0','')+' k':String(Math.floor(n+1e-6)).replace(/(\d)(\d{3})$/,'$1 $2');
+const verser=(c,don)=>{don=don||{};return '<div class="vers">'+Object.keys(c).map(k=>{const d=Math.min(don[k]||0,c[k]),ok=d>=c[k],reste=c[k]-d,x=`${pas1(k)}<span>${RES[k]}</span><b>${ok?'✓':nb(d)+' / '+nb(c[k])}</b>`;return `<div><button class="${ok?'oui':a(S,k)>=reste?'':'non'}" data-a="source" data-k="${k}">${x}</button><div class="jauge"><i style="width:${(d/c[k]*100).toFixed(1)}%"></i><i class="dispo" style="width:${(Math.min(reste,Math.max(0,a(S,k)))/c[k]*100).toFixed(1)}%"></i></div></div>`}).join('')+'</div>'};
+const source=k=>{const b=Object.keys(BAT).find(b=>BAT[b].p===k);if(b)return `${RES[k]} : ${BAT[b].n.toLowerCase()} sur ${TER[BAT[b].sur].toLowerCase()}`;return S.rec[k]?`${RES[k]} : à fabriquer dans Recettes, avec ${Object.entries(REC[k].i).map(([x,n])=>n+' '+RES[x].toLowerCase()).join(' et ')}`:`${RES[k]} : recette à découvrir. Indice : ${REC[k].h}`};
+const parMin=v=>(v*60).toFixed(v*60<10?1:0).replace('.',',')+'/min';
+// Débit net théorique de chaque ressource
+function flux(){const F={};for(const t of S.tuiles){const v=vitesse(S,t);if(!v||(t.q||0)>=capBat(t)-.01)continue;const p=t.b==='atelier'?t.r:BAT[t.b].p;F[p]=(F[p]||0)+v;if(t.b==='atelier')for(const k in REC[t.r].i)F[k]=(F[k]||0)-v*REC[t.r].i[k]}return F}
+
+const HX=c=>30*Math.sqrt(3)*(c.q+c.r/2),HY=c=>45*c.r;
+const hexa=r=>[0,1,2,3,4,5].map(i=>{const g=Math.PI/3*i-Math.PI/2;return (r*Math.cos(g)).toFixed(1)+','+(r*Math.sin(g)).toFixed(1)}).join(' ');
+let sigC='';
+// Bulle de récolte : 0 rien, 1 prête, 2 réserve pleine
+const bulle=t=>{const c=capBat(t),q=t.q||0;if(!c||!produit(t)||q<1)return 0;return q>=c-.01?2:q>=(S.guide<GUIDE.length?3:Math.max(3,c*.25))?1:0};
+// Ce que la case attend du joueur : affiche un « ? » sur la carte et la raison dans la fiche
+const aFaire=i=>{const t=S.tuiles[i];if(!i)return S.foyer<HMAX&&pretFoyer(S)&&peut(S,manque(coutFoyer(S),S.don||{}))?'Tu as tout pour améliorer l’hôtel de ville !':'';
+ if(!t.b||!postes(t))return '';if(t.b==='atelier'&&!t.r)return 'Choisis la recette que cet atelier doit fabriquer.';
+ if(!t.w&&!S.tech.automates)return libres(S)?'Personne ne travaille ici. Ajoute un colon avec +.':'Personne ne travaille ici. Accueille un colon, ou retires-en un ailleurs avec −.';
+ if(S.tech.savoirfaire&&t.l>=3&&!t.s)return 'Choisis une spécialisation : rendement ou rayonnement.';
+ if(t.b==='atelier'&&!((t.q||0)>=capBat(t)-.01)&&Object.keys(REC[t.r].i).some(k=>a(S,k)<=cap(S)*RESERVE+.01))return `L’atelier manque de ${RES[Object.keys(REC[t.r].i).find(k=>a(S,k)<=cap(S)*RESERVE+.01)].toLowerCase()} pour travailler.`;return ''};
+const total=c=>Object.values(c).reduce((a,b)=>a+b,0),part=(c,don)=>don?Math.floor(100*Object.keys(c).reduce((n,k)=>n+Math.min(1,(don[k]||0)/c[k]),0)/Object.keys(c).length):0;
+const MARTEAU=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><circle r="8" fill="#fff4dc" stroke="#a5642f" stroke-width="1.400"/><g transform="rotate(-40)"><rect x="-1.200" y="-2" width="2.400" height="8" rx="1" fill="#8a5a33"/><rect x="-4.500" y="-5" width="9" height="4" rx="1" fill="#77707f"/></g></g>`;
+const montable=t=>!!t.b&&(BAT[t.b].mer?!t.l:t.l<niveauMax(S))&&peut(S,manque(prixAm(S,t),t.don||{}));
+// Aménagements visibles : dallage au niv. 3, drapeau au 5, lanternes au 7, liseré doré au 10
+const socle=l=>(l>=10?`<polygon points="${hexa(26)}" fill="none" stroke="#ffd34f" stroke-width="3"/>`:'')+(l>=3?'<ellipse cy="8" rx="21" ry="9" fill="#d9cfe0" opacity=".75"/>':'');
+const parure=(l,neuf)=>(l>=5&&!neuf?R(-20,-16,1.5,22,'#5b3a2e')+P('M-18.500-16l10 3.500-10 3.500z',l>=10?'#ffd34f':'#ff8250'):'')+(l>=7&&!neuf?[-19,17].map(x=>R(x,6,2,8,'#46290f')+O(x+1,5,2.8,'#ffe08a')).join(''):'');
+const eligible=(b,i)=>!S.tuiles[i].b&&CARTE[i].t===BAT[b].sur&&CARTE[i].a<=anneau(S);
+function carte(){const vu=anneau(S),sig=JSON.stringify([S.foyer<HMAX&&pretFoyer(S)&&peut(S,manque(coutFoyer(S),S.don||{})),S.tuiles.map(t=>[t.b,t.l,t.w,t.r,t.s,!!t.don]),vu,S.foyer,sel,mode,zoom,tab==='colonie',S.tuiles.map(montable),S.tuiles.map(bulle),S.tuiles.map((t,i)=>!!aFaire(i)),S.parf,S.vallee,S.tech.automates]);if(sig===sigC)return;sigC=sig;
+ const z=[0,.6,.8,1,1.27][vu],c0=CARTE[sel],k=zoom?.5:1;$('carte').setAttribute('viewBox',[-186*z*k+(zoom?HX(c0):0),-164*z*k+(zoom?HY(c0):0),372*z*k,328*z*k].join(' '));
+ const ts=S.tuiles[sel];
+ let dessus='';const etiq=(i,n)=>`<text class="v" x="${HX(CARTE[i])}" y="${HY(CARTE[i])+4}">${n}</text>`;
+ if(!mode){
+  const lien=(i,n)=>{dessus+=`<path d="M${HX(c0)} ${HY(c0)}L${HX(CARTE[i])} ${HY(CARTE[i])}" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 4"/>`+etiq(i,'+'+n+' %')};
+  const mal=(i,n)=>{dessus+=`<path d="M${HX(c0)} ${HY(c0)}L${HX(CARTE[i])} ${HY(CARTE[i])}" stroke="#e0341a" stroke-width="3" stroke-dasharray="3 4"/><g style="--c:#ffb3a0">${etiq(i,n)}</g>`};
+  if(ts.b){const g={};for(const v of voisins(S,sel,ts.b))g[v.j]=(g[v.j]||0)+v.n*facteur(S,ts);for(const x of genes(S,sel,ts.b))mal(x.j,ts.b==='cabane'?'−1 pl.':`−${x.n} %`);for(const j of VOIS[sel]){const t=S.tuiles[j],x=(GENE[t.b]||[]).find(p=>p[0]===ts.b);if(x)mal(j,t.b==='cabane'?'−1 pl.':`−${x[1]} %`)}for(const j in g)lien(j,Math.round(g[j]));
+   if(BAT[ts.b].sou)for(const j of VOIS[sel]){const t=S.tuiles[j],q=(PRES[t.b]||[]).find(q=>q[0]===ts.b);if(q)lien(j,Math.round(q[1]*ts.l*facteur(S,t)))}}
+  for(const q of quartiers(S))if(tab==='colonie'||qCases[q].includes(sel))dessus=`<path d="M${qCases[q].map(i=>HX(CARTE[i])+' '+HY(CARTE[i])).join('L')}z" fill="#ffd34f44" stroke="#ffd34f" stroke-width="3" stroke-linejoin="round"/>`+dessus}
+ if(!$('carte').firstChild)$('carte').innerHTML=CARTE.map((c,i)=>`<g class="c" data-a="case" data-i="${i}" tabindex="0" role="button" transform="translate(${HX(c).toFixed(1)} ${HY(c)})"><polygon points="${hexa(28.5)}"/><g></g></g>`).join('')+'<g id="hdv" pointer-events="none"></g><g id="dessus" pointer-events="none" fill="none"></g>';
+ CARTE.forEach((c,i)=>{const t=S.tuiles[i],cache=c.a>vu,b=c.t==='camp'?'camp':t.b,g=$('carte').children[i],po=g.firstChild,de=g.lastChild,at=(e,k,v)=>{if(e.getAttribute(k)!==v)e.setAttribute(k,v)};
+  const vide=t.b&&postes(t)&&!t.w&&!S.tech.automates,dort=t.b==='atelier'&&!t.r,ok=mode&&eligible(mode.b,i);
+  if(ok){const n=bonus(S,i,mode.b)+donneA(S,i,mode.b);const d=donnePlaces(S,i,mode.b);dessus+=`<g style="--c:${n<0||d<0?'#ffb3a0':n>0||d>0?'#d9ffb8':'#fff'}">${etiq(i,n?sg(n)+' %':d?sg(d)+' pl.':'libre')}</g>`}
+  at(g,'aria-label',cache?'Terre inexplorée':b&&b!=='camp'?BAT[b].n+' niveau '+t.l:TER[c.t]);at(g,'opacity',mode&&!ok?'.45':'1');
+  at(po,'fill',cache?'#ffffff':FOND[c.t]);at(po,'stroke',i===sel&&!mode?'#fff':ok?'#ffd34f':cache?'none':'#6a4a28');at(po,'stroke-width',ok||i===sel&&!mode?'3':'1.6');at(po,'fill-opacity',cache?'.2':'1');
+  const h=cache?'':b==='camp'?'':b?`<g${vide||dort?' opacity=".55"':''}>${BAT[b].mer?(t.l?sprite(b):`<g opacity=".45">${sprite(b)}</g>`):socle(t.l)+sprite(vue(b,t.l))+parure(t.l,vue(b,t.l)!==b)}</g>`+(!mode&&!montable(t)&&t.don?MARTEAU(17,-14):!mode&&montable(t)?O(18,-15,6,'#9fdc8f')+P('M18-19l4 4.500h-2.500v3.500h-3v-3.500h-2.500z','#173b14'):'')+(BAT[b].mer&&t.l?'':`<text y="22.500" fill="#fff" stroke="#46290f" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${BAT[b].mer?'chantier':vide?'vide':dort?'à régler':'niv. '+t.l}</text>`):decor(c.t,i);
+  if(g._h!==h){g._h=h;de.innerHTML=h}});
+ if(!mode)CARTE.forEach((c,i)=>{const x=HX(c),y=HY(c),t=S.tuiles[i],e=bulle(t);
+  if(aFaire(i))dessus+=`<g><circle cx="${x-18}" cy="${y-15}" r="7.500" fill="#ffd34f" stroke="#6a4a28" stroke-width="1.400"/><text x="${x-18}" y="${y-11}" style="font-size:11.500px" fill="#46290f">?</text></g>`;
+  if(e)dessus+=`<g class="bu" data-a="case" data-i="${i}" transform="translate(${x} ${y-14}) scale(${zoom?1:[1,1,1.1,1.25,1.5][vu]}) translate(${-x} ${14-y})"><g><path d="M${x-4} ${y-14}l4 6 4-6z" fill="${e===2?'#ffcf6b':'#fff4dc'}"/><circle cx="${x}" cy="${y-23}" r="11.500" fill="${e===2?'#ffcf6b':'#fff4dc'}" stroke="${e===2?'#c8511b':'#a5642f'}" stroke-width="${e===2?2.2:1.4}"/>${ICOS(produit(t),x-8,y-31,16)}</g></g>`});
+ // L'hôtel de ville dépasse de sa case : dessiné après les autres
+ {const pretH=!mode&&S.foyer<HMAX&&pretFoyer(S)&&peut(S,manque(coutFoyer(S),S.don||{})),k=[1,1,1.05,1.1,1.15,1.2,1.25][S.foyer],h=`<g${mode?' opacity=".45"':''}><g transform="translate(0 ${18-18*k}) scale(${k})">${sprite(imgHdv(S.foyer))}</g>${S.foyer||pretH?`<text y="24" fill="#fff" stroke="#46290f" stroke-width="3" paint-order="stroke" stroke-linejoin="round">niv. ${S.foyer+1}</text>`:''}${pretH?O(21,-15,6,'#9fdc8f')+P('M21-19l4 4.500h-2.500v3.500h-3v-3.500h-2.500z','#173b14'):''}</g>`;if(h!==carte.h){carte.h=h;$('hdv').innerHTML=h}}
+ if(dessus!==carte.d){carte.d=dessus;$('dessus').innerHTML=dessus}}
+
+const bt=(t,act,ok=true,cl='',x='')=>`<button data-a="${act}" class="${cl}" ${ok?'':'disabled'} ${x}>${t}</button>`;
+// Règles de voisinage d'un bâtiment, en clair
+const synergie=b=>{const recoit=(PRES[b]||[]).map(p=>`${nomDe(p[0])} +${p[1]} %`+(BAT[p[0]]?.sou?' par niveau':'')),donne=Object.keys(PRES).filter(x=>PRES[x].some(p=>p[0]===b)).map(x=>nomDe(x)+' +'+PRES[x].find(p=>p[0]===b)[1]+' %');
+ return (recoit.length?`<p class="d"><b>À côté de :</b> ${recoit.join(', ')}</p>`:'')+(donne.length?`<p class="d"><b>Aide ses voisins :</b> ${donne.join(', ')}${BAT[b].sou?' par niveau':''}</p>`:'')+(GENE[b]?`<p class="d non"><b>Gêné par :</b> ${GENE[b].map(p=>nomDe(p[0])+(b==='cabane'?' −1 place':` −${p[1]} %`)).join(', ')}</p>`:'')+(Object.keys(GENE).some(x=>GENE[x].some(p=>p[0]===b))?`<p class="d non"><b>Gêne :</b> ${Object.keys(GENE).filter(x=>GENE[x].some(p=>p[0]===b)).map(nomDe).join(', ')}</p>`:'')};
+const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+const fiche=(b,i)=>{const B=BAT[b],ok=!B.tech||S.tech[B.tech],k=cout(S,b);if(!ok)return `<div class="k"><div class="ti">${vign(b)}<div><h3>${B.n}</h3><p class="d">${B.d}</p></div></div><small>Technologie requise : ${TECH[B.tech].n}</small></div>`;
+ if(B.mer&&S.tuiles.some(t=>t.b===b))return '';const plein=complet(S,b),okm=!plein&&(!B.mer||pretMerv(S,b));const re=i&&bonus(S,i,b),do_=i&&donneA(S,i,b),dp=i&&donnePlaces(S,i,b);
+ return `<div class="k"><div class="ti">${vign(b)}<div><h3>${B.n}</h3><p class="d">${B.d}</p></div></div>${synergie(b)}${i&&(PRES[b]||do_||dp)?`<p>Ici : ${PRES[b]?`<b class="${re>0?'oui':re<0?'non':''}">${sg(re)} %</b>`:''}${do_?` ${PRES[b]?'et ':''}<b class="${do_>0?'oui':'non'}">${sg(do_)} %</b> pour les voisins`:''}${dp?` <b class="${dp>0?'oui':'non'}">${sg(dp)} place${Math.abs(dp)>1?'s':''}</b> dans les cabanes voisines`:''}</p>`:''}${B.mer?`<p class="${pretMerv(S,b)?'oui':'non'}">Condition : ${BAT[B.req].n.toLowerCase()} au niveau 8</p><p class="d">Le chantier se pose gratuitement, puis tu verses les ressources à ton rythme.</p>`:`<small class="${plein?'non':''}">${nombre(S,b)} sur ${limite(S,b)}${plein?(n=>n>0?`, le prochain avec l’hôtel de ville niveau ${n+1}`:', maximum atteint')(LIMITE[b].findIndex(x=>x>limite(S,b))):''}</small>`}${prix(k)}<div class="w">${i?bt(B.mer?'Poser le chantier':'Construire ici','batir',okm&&(B.mer||peut(S,k)),'go',`data-k="${b}"`):''}${bt('Comparer les cases','placer',okm&&CARTE.some((c,j)=>eligible(b,j)),'',`data-k="${b}"`)}</div></div>`};
+function gain(t,v){t.l++;const v2=vitesse(S,t),lo=t.b==='cabane'?loge(S,S.tuiles.indexOf(t)):0,p2=postes(t);t.l--;const g=[];
+ if(v2)g.push(`production ${parMin(v)} → <b class="oui">${parMin(v2)}</b>`);if(p2>postes(t))g.push('1 poste de plus');if(capBat(t)){t.l++;const c2=capBat(t);t.l--;g.push(`réserve <b class="oui">${c2}</b>`)}
+ if(lo)g.push(`${loge(S,S.tuiles.indexOf(t))} → <b class="oui">${lo} places</b>`);if(t.b==='entrepot')g.push('<b class="oui">stockage +60</b>');
+ if(BAT[t.b].sou)g.push(t.b==='marche'?'<b class="oui">récompenses +3 % par voisin</b>':'<b class="oui">bonus aux voisins renforcé</b>');return g.join(', ')}
+const barre=t=>`<div class="niv" aria-hidden="true">${Array.from({length:NIVMAX},(_,i)=>`<i class="${i<t.l?'f':i<niveauMax(S)?'':'bl'}"></i>`).join('')}</div>`;
+function evolution(t,v){const B=BAT[t.b];
+ if(B.mer&&t.l)return '';if(t.l>=NIVMAX)return '<div class="k"><h3 class="oui">Niveau maximum atteint</h3></div>';
+ if(!B.mer&&t.l>=niveauMax(S))return `<div class="k"><div class="l"><h3>Niveau ${t.l+1} verrouillé</h3><small>max. ${NIVMAX}</small></div>${barre(t)}<p>Améliore l’<b>hôtel de ville</b> au niveau ${[2,3,5,6,7,8,10].findIndex(x=>x>t.l)+1} pour débloquer la suite.</p></div>`;
+ const c=prixAm(S,t),pret=montable(t);
+ return `<div class="k"><div class="l"><h3>${B.mer?'Bâtir la merveille':'Améliorer au niveau '+(t.l+1)}</h3><small>${t.don?part(c,t.don)+' % versé':B.mer?'':'max. '+NIVMAX}</small></div>${B.mer?'':barre(t)+`<p>${gain(t,v)}</p>`}${!B.mer&&vue(t.b,t.l+1)!==vue(t.b,t.l)?`<div class="ti">${vign(vue(t.b,t.l+1),84)}<b>Nouvelle apparence</b></div>`:t.l===2?'<small>Débloque : la spécialisation</small>':''}${!B.mer&&S.demi>0?'<p class="oui">Moitié prix grâce à ta grande commande !</p>':''}${verser(c,t.don)}<div class="w">${bt(pret?(B.mer?'Achever la merveille':'Améliorer'):'Verser ce que j’ai','ameliore',true,'go')}${t.don?bt('Tout reprendre','reprendre'):''}</div></div>`}
+const chantiers=()=>{const L=S.tuiles.map((t,i)=>[t,i]).filter(([t])=>t.b&&(BAT[t.b].mer?!t.l:t.l<NIVMAX)).sort((x,y)=>montable(y[0])-montable(x[0])||!!y[0].don-!!x[0].don||x[0].l-y[0].l);
+ return L.length?`<div class="k"><h2>Améliorations</h2><p class="d">Chaque niveau coûte bien plus cher que le précédent. Tu peux verser petit à petit, mais choisis bien où : tout améliorer en même temps, c’est n’avancer nulle part. Niveau maximum actuel : ${niveauMax(S)}.</p>${L.map(([t,i])=>`<div class="l"><button class="nom" data-a="voir" data-k="${i}">${BAT[t.b].n} <small>${BAT[t.b].mer?'':'niv. '+t.l}${t.don?`, ${part(prixAm(S,t),t.don)} % versé`:''}</small></button>${!BAT[t.b].mer&&t.l>=niveauMax(S)?'<small>verrouillé</small>':montable(t)?bt(BAT[t.b].mer?'Achever':'Niveau '+(t.l+1),'amel',true,'go',`data-k="${i}"`):bt('Voir','voir',true,'',`data-k="${i}"`)}</div>`).join('')}</div>`:''};
+const tri=l=>[...l].sort((x,y)=>(BAT[y].tech&&!S.tech[BAT[y].tech]?0:1)-(BAT[x].tech&&!S.tech[BAT[x].tech]?0:1));
+function lieu(){const x=aFaire(sel);return (x?`<p class="afaire">${x}</p>`:'')+lieu2()}
+function lieu2(){const c=CARTE[sel],t=S.tuiles[sel];
+ if(c.a>anneau(S))return `<div class="k"><h2>Terre inexplorée</h2><p>La technologie ${['','','Éclaireurs','Cartographie','Expéditions'][c.a]} révélera cette zone.</p></div>`;
+ if(c.t==='camp'){const n=S.foyer;let h=`<div class="k"><div class="l"><div class="ti">${vign(imgHdv(n),84)}<div><h2>${HDV[n]}</h2><small>Hôtel de ville</small></div></div><span style="white-space:nowrap">Niveau ${n+1}</span></div><p class="d">Le cœur de la colonie : 4 places et ${parMin(.1*multSavoir(S))} de savoir. Son niveau décide combien de bâtiments tu peux construire, et jusqu’où les améliorer.</p><p class="d"><b>${VALLEES[S.vallee][0]} :</b> ${CAR(S.vallee)}</p></div>`;
+  if(n>=HMAX)h+='<div class="k"><h3 class="oui">Niveau maximum atteint</h3><p>Le Palais des Braises domine toute la vallée. Tu peux continuer à embellir ta colonie autant que tu veux.</p></div>';
+  else{const c=coutFoyer(S),ok=pretFoyer(S),[N,L]=REQF[n],plus=Object.keys(LIMITE).map(b=>[b,LIMITE[b][n+1]-LIMITE[b][n],!LIMITE[b][n]]).filter(x=>x[1]>0),tech=n>=3&&!S.tech.foyer;
+   h+=`<div class="k"><div class="l"><h3>Niveau ${n+2} : ${HDV[n+1]}</h3><small>${S.don?part(c,S.don)+' % versé':''}</small></div><div class="ti">${vign(imgHdv(n+1),110)}<div><p>Bâtiments jusqu’au <b class="oui">niveau ${[2,3,5,6,7,8,10][n+1]}</b></p>${n===3?'<p class="oui">Ouvre la vallée suivante</p>':''}</div></div><p><b>Nouveaux bâtiments autorisés</b></p><div class="plus">${plus.map(([b,q,neuf])=>`<span>${vign(b,34)}+${q} ${BAT[b].n.toLowerCase()}${neuf?' <b class="oui">nouveau</b>':''}</span>`).join('')}</div><p class="${combien(S,L)>=N?'oui':'non'}">Condition : ${Math.min(combien(S,L),N)}/${N} bâtiments au niveau ${L}</p>${n>=3?`<p class="${tech?'non':'oui'}">Technologie Architecture ${tech?'requise':'acquise'}</p>`:''}${ok?verser(c,S.don)+bt(peut(S,manque(c,S.don||{}))?'Améliorer l’hôtel de ville':'Verser ce que j’ai','chantier',true,'go'):prix(c)}</div>`}
+  return h+chantiers()+'<h2>Construire</h2><div class="g">'+tri(Object.keys(BAT)).map(b=>fiche(b)).join('')+'</div>'}
+ if(!t.b){const o=Object.keys(BAT).filter(b=>BAT[b].sur===c.t),r={foret:'bois',plaine:'vivres',colline:'pierre'}[c.t];
+  let h=`<div class="l"><div class="ti">${vign('t-'+c.t)}<h2>${TER[c.t]}</h2></div>${r?bt('Ramasser +2 '+RES[r].toLowerCase(),'ramasse',a(S,r)<cap(S)):''}</div>`;
+  return h+'<div class="g">'+tri(o).map(b=>fiche(b,sel)).join('')+'</div>'}
+ const B=BAT[t.b],m=postes(t),v=vitesse(S,t);let h=`<div class="k"><div class="l"><div class="ti">${vign(vue(t.b,t.l),72)}<h2>${B.n}</h2></div><span>${B.mer?(t.l?'Merveille':'Chantier'):'Niveau '+t.l}</span></div>`;
+ if(m)h+=`<div class="l"><span>${t.w} colon${t.w>1?'s':''} sur ${m}</span><span class="w">${bt('−','moins',t.w>0,'','aria-label="Retirer un colon"')}${bt('+','plus',t.w<m&&libres(S)>0,'','aria-label="Ajouter un colon"')}</span></div>`;
+ const pr=t.b==='atelier'?t.r:B.p;
+ const vs=voisins(S,sel,t.b),gr={};for(const v of vs)(gr[v.k]=gr[v.k]||[0,0],gr[v.k][0]++,gr[v.k][1]+=v.n);
+ h+=`<p>${t.b==='cabane'?`Loge ${loge(S,sel)} colons.`:t.b==='entrepot'?`Stockage +${60*t.l} par ressource.`:pr?`Produit <b>${parMin(v)}</b> (${pr==='savoir'?'savoir':RES[pr].toLowerCase()}).`:t.b==='atelier'?'Choisis une recette à fabriquer en continu.':B.d}</p>`;
+ if(PRES[t.b])h+=`<p>Voisinage : <b class="${bonus(S,sel,t.b,t)>0?'oui':bonus(S,sel,t.b,t)<0?'non':''}">${sg(bonus(S,sel,t.b,t))} %</b> ${Object.entries(gr).map(([k,[n,x]])=>`<small>${nomDe(k)}${n>1?' × '+n:''} +${x} %</small>`).join(', ')}${facteur(S,t)>1&&vs.length?` <small>(× ${facteur(S,t).toFixed(1).replace('.',',')})</small>`:''}</p>`;
+ if(totGene(S,sel,t.b))h+=`<p class="non">Gêné par : ${genes(S,sel,t.b).map(x=>nomDe(x.k)+(t.b==='cabane'?' −1 place':` −${x.n} %`)).join(', ')}</p>`;
+ h+=(B.mer?'':synergie(t.b))+quartiers(S).filter(q=>qCases[q].includes(sel)).map(q=>`<p class="oui">${QUART[q].n} : ${QUART[q].d}</p>`).join('')+'</div>';
+ if(capBat(t)&&pr){const q=Math.min(t.q||0,capBat(t)),pl=q>=capBat(t)-.01;h+=`<div class="k"><div class="l"><h3>${pas1(pr)}Réserve</h3><span>${f(q)} / ${capBat(t)}</span></div><div class="jauge"><i class="${pl?'max':''}" style="width:${(q/capBat(t)*100).toFixed(1)}%"></i></div>${pl?'<p class="non">Réserve pleine : le bâtiment est à l’arrêt.</p>':''}${bt('Récolter','recolte',q>=1,'go')}</div>`}
+ h+=evolution(t,v);
+ if(t.b==='atelier')h+=`<div class="k"><h3>Recette en continu</h3><p class="d">L’atelier laisse toujours 15 % du stockage en réserve.</p><div class="w">${Object.keys(S.rec).map(r=>bt(pas1(r)+RES[r],'regle',true,t.r===r?'on':'',`data-k="${r}"`)).join('')}${t.r?bt('Pause','regle',true,'','data-k=""'):''}</div>${t.r?`<small>Pour 1 : ${Object.entries(REC[t.r].i).map(([k,n])=>n+' '+RES[k].toLowerCase()).join(' + ')}</small>`:''}</div>`;
+ if(m&&S.tech.savoirfaire)h+=`<div class="k"><h3>Spécialisation</h3>${t.l<3?'<p class="d">Disponible au niveau 3.</p>':`<p class="d">Modifiable à tout moment, gratuitement.</p><div class="w">${bt('Rendement <small>production +40 %</small>','spec',true,t.s==='rend'?'on':'','data-k="rend"')}${bt('Rayonnement <small>voisinage × 2</small>','spec',true,t.s==='ray'?'on':'','data-k="ray"')}</div>`}</div>`;
+ return h+`<div class="w">${bt('Déplacer','bouger',CARTE.some((c,j)=>eligible(t.b,j)))}${bt('Démonter','demonte')}</div><small>Déplacer est gratuit, démonter rembourse tout.</small>`}
+
+function recettes(){const vus=Object.keys(RES).filter(k=>S.vu[k]),con=Object.keys(S.rec),p=[...new Set(choix)].sort().join('+');
+ let h='';if(S.file.length)h+=`<div class="k"><h3>En cours</h3>${S.file.map((q,i)=>`<div class="l"><span>${pas1(q.r)}${RES[q.r]} × ${q.n}, ${Math.ceil(q.reste+(q.n-1)*REC[q.r].t)} s</span>${bt('Annuler','annule',true,'',`data-k="${i}"`)}</div>`).join('')}</div>`;
+ if(con.length<Object.keys(REC).length)h+=`<div class="k"><h3>Expérimenter</h3><p class="d">Choisis deux ingrédients, ou deux fois le même. Rien n’est consommé, et une découverte rapporte 15 savoir.</p><div class="w">${vus.map(k=>{const n=choix.filter(x=>x===k).length;return bt(pas1(k)+RES[k]+(n>1?' × 2':''),'choix',true,n?'on':'',`data-k="${k}"`)}).join('')}</div>${bt(choix.length===2&&S.essais[p]?'Déjà essayé, sans résultat':'Essayer','essaie',choix.length===2&&!S.essais[p],'go')}</div>`;
+ h+='<h2>Recettes connues</h2><div class="g">'+con.map(r=>`<div class="k"><div class="l"><h3>${pas1(r)}${RES[r]}</h3><small>en stock : ${f(a(S,r))}</small></div>${prix(REC[r].i)}<div class="w">${[1,5,10].map(n=>{const c={};for(const k in REC[r].i)c[k]=REC[r].i[k]*n;return bt('× '+n,'fabrique',peut(S,c),'',`data-k="${r}" data-n="${n}" aria-label="Fabriquer ${n} ${RES[r]}"`)}).join('')}</div></div>`).join('')+'</div>';
+ const inc=Object.keys(REC).filter(r=>!S.rec[r]);
+ if(inc.length)h+=`<h2>À découvrir (${inc.length})</h2><div class="k">${inc.map(r=>`<p>« ${REC[r].h} »</p>`).join('')}</div>`;return h}
+
+function savoir(){return `<div class="l"><h2>${pas1('savoir')}${f(S.savoir)} savoir</h2><small>max. ${capSavoir(S)}, ${parMin(.1*multSavoir(S)+S.tuiles.reduce((n,t)=>n+(t.b==='ecole'?vitesse(S,t):0),0))}</small></div>`+AGES.map((n,i)=>`<h2>${n}</h2><div class="g">${Object.entries(TECH).filter(([,T])=>T.a===i).map(([k,T])=>{const m=T.r.filter(r=>!S.tech[r]);
+ return `<div class="k"><div class="l"><h3>${T.n}</h3><small class="${S.tech[k]?'oui':''}">${S.tech[k]?'Acquise':pas1('savoir')+coutTech(S,k)}</small></div><p class="d">${T.d}</p>${S.tech[k]?'':m.length?`<small>Il faut d’abord : ${m.map(r=>TECH[r].n).join(', ')}</small>`:bt('Rechercher','cherche',S.savoir>=coutTech(S,k),'go',`data-k="${k}"`)}</div>`}).join('')}</div>`).join('')}
+
+const CAR=i=>Object.entries(CARAC[i]).map(([k,n])=>`<span class="${n>1?'oui':'non'}">${k==='savoir'?'savoir':RES[k].toLowerCase()} ${sg(Math.round((n-1)*100))} %</span>`).join(', ');
+let convoi={k:'bois',v:-1};
+function caravanes(){const V=Object.keys(S.autres).map(Number);if(!V.length)return '';if(!V.includes(convoi.v))convoi.v=V[0];const now=Date.now(),lib=caravaneLibre(S,now),ks=Object.keys(RES).filter(k=>a(S,k)>=1);if(!ks.includes(convoi.k))convoi.k=ks[0]||'bois';const att=S.convois||[];
+ return `<div class="k"><h3>${pas1('charrette')}Caravanes</h3><p class="d">Envoie des ressources à une autre vallée. Le voyage dure 20 minutes et une seule caravane part à la fois. Les marchés agrandissent le chargement.</p>${att.map(c=>`<p>${pas1(c.k)}+${c.q} ${RES[c.k].toLowerCase()} arrive de la ${VALLEES[c.de][0]} dans ${Math.max(1,Math.ceil((c.fin-now)/6e4))} min</p>`).join('')}${lib?`<div class="w"><label>Envoyer <select id="ck">${ks.map(k=>`<option value="${k}"${k===convoi.k?' selected':''}>${RES[k]}</option>`).join('')}</select></label><label>vers <select id="cv">${V.map(v=>`<option value="${v}"${v===convoi.v?' selected':''}>${VALLEES[v][0]}</option>`).join('')}</select></label></div>${bt(`Envoyer ${Math.min(charge(S),f(a(S,convoi.k)))} ${RES[convoi.k].toLowerCase()}`,'caravane',a(S,convoi.k)>=1,'go')}`:`<p>Ta caravane est en route, elle sera de retour dans ${Math.max(1,Math.ceil((S.caravane-now)/6e4))} min.</p>`}</div>`}
+function grandeCmd(){const g=S.spe;if(!g)return `<p class="d">Prochaine grande commande dans ${Math.max(1,(S.speA??S.livre+4)-S.livre)} livraison${(S.speA??S.livre+4)-S.livre>1?'s':''}.</p>`;const c={};g.i.forEach(x=>c[x.k]=x.q);const ok=peut(S,c);
+ return `<div class="k grande"><h3>${pas1('renom')}Grande commande</h3>${prix(c)}<p>Choisis ta récompense :</p>${g.p.map(p=>`<div class="l"><span><b>${PRIMES[p][0]}</b><br><small>${texPrime(S,p)}</small></span>${bt('Choisir','grande',ok,'go',`data-k="${p}"`)}</div>`).join('')}${bt('Passer celle-ci','passe')}</div>`}
+function commandes(){if(!S.tech.marches)return '<div class="k"><h2>Commandes</h2><p>La technologie Marchés ouvrira les commandes : des livraisons sans délai qui rapportent du savoir et du renom.</p></div>';
+ const m=multCmd(S),n1=x=>x.toFixed(1).replace('.',',').replace(',0','');return `<div class="l"><h2>${pas1('commandes')}Commandes</h2><small>${S.livre} livrée${S.livre>1?'s':''}, récompenses × ${m.toFixed(2).replace('.',',')}</small></div><p class="d">Aucun délai. Remplace librement celles qui ne te vont pas.</p>${grandeCmd()}<div class="g">${S.cmd.map((c,i)=>`<div class="k"><h3>${pas1(c.k)}${c.q} ${RES[c.k].toLowerCase()}</h3>${prix({[c.k]:c.q})}<p>${pas1('savoir')}+${Math.round(c.s*m)} savoir &nbsp; ${pas1('renom')}+${n1(c.r*m)} renom</p><div class="w">${bt('Livrer','livrer',a(S,c.k)>=c.q,'go',`data-k="${i}"`)}${bt('Remplacer','remplace',true,'',`data-k="${i}"`)}</div></div>`).join('')}</div>
+ <div class="l"><h2>Perfectionnements</h2><span>${pas1('renom')}${n1(S.renom)} renom</span></div><p class="d">Définitifs et sans limite de niveau.</p><div class="g">${Object.entries(PARF).map(([k,[n,d]])=>`<div class="k"><div class="l"><h3>${n}</h3><small>niveau ${parf(S,k)}</small></div><p class="d">${d}</p>${bt(`${coutParf(S,k)} renom et ${coutParfS(S,k)} savoir`,'parf',S.renom+1e-9>=coutParf(S,k)&&S.savoir>=coutParfS(S,k),'go',`data-k="${k}"`)}</div>`).join('')}</div>`}
+
+function colonie(){const c=coutColon(S),pl=places(S),F=flux(),sa=saison(S),opt=(v,ks)=>ks.map(k=>`<option value="${k}"${k===v?' selected':''}>${RES[k]}</option>`).join(''),vus=Object.keys(RES).filter(k=>S.vu[k]);
+ let h=`<div class="k"><div class="l"><h2>${pas1('colon')}${S.pop} colons</h2><span>${libres(S)} sans poste, ${pl} places</span></div>${S.pop>=pl?'<p class="d">Tout est plein. Construis ou améliore une cabane.</p>':prix(c)+`<div class="w">${bt('Accueillir un colon','colon',peut(S,c),'go')}${S.pop>=8?bt('Autant que possible','colons',peut(S,c)):''}</div>`}${libres(S)&&S.tuiles.some(t=>t.b&&t.w<postes(t))?bt('Placer les colons sans poste','repartir'):''}</div>
+ <div class="k"><h3>${pas1('s'+sa)}${SAISONS[sa][0]}</h3><p>${SAISONS[sa][1]}</p><small>Puis ${SAISONS[(sa+1)%4][0].toLowerCase()} : ${SAISONS[(sa+1)%4][1]}. Aucune saison ne pénalise.</small></div>
+ <div class="k"><h3>Vocation</h3>${S.tech.conseil?`<div class="w">${Object.entries(VOC).map(([k,v])=>bt(v[0]+' <small>'+v[1]+'</small>','voc',true,S.voc===k?'on':'',`data-k="${k}"`)).join('')}</div>`:'<p class="d">Se choisit avec la technologie Conseil du village.</p>'}</div>`;
+ h+=`<div class="k"><h3>Quartiers</h3>${S.tech.urbanisme?`<p class="d">Trois bâtiments qui se touchent tous. Chaque quartier compte une fois, et un bâtiment peut servir à plusieurs.</p>${Object.entries(QUART).map(([k,q])=>`<div><b class="${aQ(S,k)?'oui':''}">${q.n}</b> ${aQ(S,k)?'<small class="oui">actif</small>':''}<br><small>${q.b.map(b=>BAT[b].n).join(' + ')} : ${q.d}</small></div>`).join('')}`:'<p class="d">Se révèlent avec la technologie Urbanisme.</p>'}</div>`;
+ if(S.tech.comptoir)h+=`<div class="k"><h3>${pas1('troc')}Comptoir</h3><div class="w"><label>Donner 15 <select id="tx">${opt(troc[0],vus)}</select></label><label>Recevoir 5 <select id="ty">${opt(troc[1],vus)}</select></label></div>${bt('Troquer','troc',troc[0]!==troc[1]&&a(S,troc[0])>=15,'go')}</div>`;
+ h+=`<div class="k"><h3>Flux par minute, stockage ${cap(S)}</h3><div class="g" style="gap:4px 24px">${vus.map(k=>`<div class="l"><span>${pas1(k)}${RES[k]}</span><span>${f(a(S,k))} <small class="${(F[k]||0)<0?'non':F[k]?'oui':''}">${F[k]?(F[k]>0?'+':'−')+parMin(Math.abs(F[k])):'stable'}</small></span></div>`).join('')}</div></div>`;
+ h+=caravanes();h+=`<div class="k"><h3>${pas1('renom')}Exploits</h3>${Object.entries(EXPL).map(([k,[n,u,f0,P]])=>{const g=rang(S,k),v=f0(S),fini=g>=P.length,ok=exploitPret(S,k);return `<div class="ex"><div class="l"><b>${n} <span class="et">${'★'.repeat(g)}${'☆'.repeat(P.length-g)}</span></b>${ok?bt('+'+gainExpl(S,k)+' renom','reclame',true,'go',`data-k="${k}"`):`<small>${fini?'Terminé':Math.min(v,P[g])+' / '+P[g]}</small>`}</div><small>${u}</small>${fini?'':`<div class="jauge"><i style="width:${Math.min(100,v/P[g]*100).toFixed(1)}%"></i></div>`}</div>`}).join('')}</div>
+ <div class="k"><h3>${pas1('lieu')}Les trois vallées</h3><p class="d">Tu peux habiter les trois en même temps : chacune garde sa carte, son stock et ses technologies, et continue sans toi. Tes recettes, ton renom et tes perfectionnements te suivent partout. Chaque hôtel de ville au niveau 5 donne +10 % de production aux autres vallées, et chacune a ses points forts.</p>${VALLEES.map((v,i)=>{const c=i===S.vallee?S:S.autres[i],o=ouverte(S,i);return `<div class="l"><span><b>${v[0]}</b><br><small>${c?`${c.pop} colons, hôtel de ville ${c.foyer+1}, ${c.tuiles.filter(t=>t.b&&t.l&&BAT[t.b].mer).length}/3 merveilles`:o?'Prête à être habitée':`S’ouvre avec ${i>1?'deux hôtels':'un hôtel'} de ville au niveau 5`}<br>${CAR(i)}</small></span>${i===S.vallee?'<small class="oui">Tu es ici</small>':bt(c?'Y aller':'S’installer','voyage',o,o&&!c?'go':'',`data-k="${i}"`)}</div>`}).join('')}</div>`;
+ return h+`<div class="k"><h3>Aide et sauvegarde</h3><p class="d">La partie se sauvegarde seule sur cet appareil. Le code sert à la garder à l’abri ou à la continuer ailleurs.</p><div class="w">${bt('Comment jouer','regles')}${bt('Copier mon code','copie')}${bt('Entrer un code','colle')}${bt('Petites notifications : '+(S.muet?'non':'oui'),'muet')}</div></div>${bt('Tout recommencer','raz')}`}
+
+const ONG={lieu:['Lieu',lieu],recettes:['Recettes',recettes],savoir:['Savoir',savoir],commandes:['Commandes',commandes],colonie:['Colonie',colonie]};
+const neufs=k=>k==='savoir'?Object.keys(TECH).some(t=>!S.tech[t]&&S.savoir>=coutTech(S,t)&&TECH[t].r.every(x=>S.tech[x])):k==='commandes'?S.tech.marches&&(S.cmd.some(c=>a(S,c.k)>=c.q)||S.spe&&S.spe.i.every(c=>a(S,c.k)>=c.q)):k==='colonie'?S.pop<places(S)&&peut(S,coutColon(S))||Object.keys(EXPL).some(x=>exploitPret(S,x)):k==='lieu'?false:false;
+const mem={};const pose=(id,h)=>{if(mem[id]===h)return;const e=document.activeElement,q=$(id).contains(e)&&e.dataset.a?`[data-a="${e.dataset.a}"]`+(e.dataset.k!=null?`[data-k="${e.dataset.k}"]`:'')+(e.dataset.n?`[data-n="${e.dataset.n}"]`:''):'';mem[id]=h;$(id).innerHTML=h;if(q)$(id).querySelector(q)?.focus({preventScroll:true})};
+function rendu(force){if(!S||!force&&(doigt||document.activeElement?.tagName==='SELECT'))return;const C=cap(S);
+ pose('tete',`<b>Braises</b><span>${pas1('savoir')}${f(S.savoir)}<span class="xl"> savoir</span></span><span>${pas1('colon')}${S.pop}/${places(S)}<span class="xl"> colons</span></span><span>${pas1('s'+saison(S))}${SAISONS[saison(S)][0]}</span>`);
+ pose('res',Object.keys(RES).filter(k=>S.vu[k]).map(k=>`<span class="${a(S,k)>=C?'plein':''}">${pas1(k)}${RES[k]} <b>${f(a(S,k))}</b></span>`).join(''));
+ pose('onglets',Object.keys(ONG).map(k=>`<button role="tab" data-a="onglet" data-k="${k}" aria-selected="${k===tab}" class="${k!==tab&&neufs(k)?'nouv':''}">${pas1(k)}${ONG[k][0]}</button>`).join(''));
+ const e=ENVIES[S.envie];pose('panneau',(e?`<p class="envie">Prochaine envie : <b>${e[0]}</b> (+${e[2]} savoir)</p>`:'')+ONG[tab][1]());coach();notifier();$('tout').hidden=!S.tech.intendance||!!mode||S.tuiles.filter(bulle).length<2;pose('aide',mode?`<span>${mode.de!=null?'Déplacer':'Placer'} : ${BAT[mode.b].n}<br><small>Total pour lui et ses voisins</small></span><button data-a="stop">Annuler</button>`:'');pose('zoom',zoom?'Toute la carte':'Zoom');carte()}
+
+const demande=(titre,texte,oui,fn,image)=>{const d=$('dlg');d.innerHTML=`${image?`<img class="accueil" src="img/${image}.${EXT}" alt="">`:''}<h2>${titre}</h2><p>${texte}</p><div class="w">${fn&&oui!=='Aller récolter'?'<button data-d="0">Annuler</button>':''}<button class="go" data-d="1">${oui}</button></div>`;d.onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;d.close();if(b.dataset.d==='1'&&fn)fn()};if(!d.open)d.showModal();d.scrollTop=0};
+const bienvenue=()=>demande('Bienvenue à Braises','Fais grandir une petite colonie, à ton rythme. On ne peut ni perdre ni reculer, et elle continue de travailler en ton absence.<br><br>Ta partie est gardée sur ce téléphone, sans compte.','C’est parti',null,'accueil');
+const regles=()=>demande('Comment jouer',[['Construire','Touche une case pour voir ce qu’elle peut accueillir. Déplacer est gratuit et démonter rembourse tout, alors essaie sans crainte.'],['Récolter','Chaque bâtiment remplit sa réserve. Touche sa bulle pour récolter. Pleine, elle devient dorée et le bâtiment s’arrête en t’attendant.'],['Voisinage','Certains bâtiments et terrains s’entraident quand ils se touchent. D’autres se gênent, en rouge. « Comparer les cases » affiche les meilleures places.'],['Améliorer','Une flèche verte signale un bâtiment à améliorer. Chaque niveau coûte bien plus cher : verse tes ressources en plusieurs fois si besoin. L’hôtel de ville débloque les niveaux élevés et de nouveaux bâtiments.'],['Colons','Ils font tourner les bâtiments. Il faut des vivres pour les accueillir et des cabanes pour les loger.'],['Recettes','Mélange deux ingrédients pour découvrir des objets. Rien n’est perdu si ça ne donne rien. L’atelier fabrique ensuite tout seul.'],['Savoir','Il débloque les technologies. Le campement, l’école, les découvertes et les envies en rapportent.'],['Un « ? » sur une case','Elle attend une décision de ta part. Touche-la pour savoir laquelle.'],['Il te manque quelque chose ?','Touche la ressource soulignée en rouge : le jeu te dit où la trouver.'],['En ton absence','Les bâtiments travaillent jusqu’à remplir leur réserve, puis t’attendent. Rien ne presse et rien ne se perd.']].map(([t,x])=>`<b>${t}${t.endsWith('?')?'':'.'}</b> ${x}`).join('<br><br>'),'Fermer');
+
+// Guide de départ. c : ce qu'il faut toucher ; ok : étape réussie ; sans ok : bouton « Suivant »
+const bat=k=>`[data-a=batir][data-k=${k}]`,ong=k=>`#onglets [data-k=${k}]`,surT=t=>CARTE[sel].t===t&&!S.tuiles[sel].b&&tab==='lieu',premiere=t=>`[data-i="${CARTE.findIndex((c,i)=>c.t===t&&!S.tuiles[i].b)}"]`;
+const GUIDE=[
+ {x:'Voici ton campement. Pour commencer, touche la forêt.',c:()=>premiere('foret'),ok:()=>surT('foret')||aBat(S,'scierie')},
+ {x:'Appuie sur « Construire ici ». La scierie te donnera du bois toute seule.',c:()=>surT('foret')?bat('scierie'):premiere('foret'),ok:()=>aBat(S,'scierie')},
+ {x:'Ça tourne ! Deux colons y travaillent déjà. Avec − et +, tu choisis combien.',c:()=>'[data-a=moins]'},
+ {x:'La production s’accumule dans le bâtiment. Quand la bulle apparaît, touche-la pour récolter !',c:()=>document.querySelector('.bu')?'.bu circle':'[data-i="1"]',ok:()=>S.recoltes>0},
+ {x:'Maintenant, touche une plaine fleurie.',c:()=>premiere('plaine'),ok:()=>surT('plaine')||aBat(S,'potager')},
+ {x:'Construis un potager. Les vivres servent à accueillir de nouveaux colons.',c:()=>surT('plaine')?bat('potager'):premiere('plaine'),ok:()=>aBat(S,'potager')},
+ {x:'Il te faut un peu de pierre : touche les rochers, puis ramasse-la à la main.',c:()=>surT('colline')?'[data-a=ramasse]':premiere('colline'),ok:()=>S.vu.pierre},
+ {x:'Passons à la fabrication. Ouvre l’onglet Recettes.',c:()=>ong('recettes'),ok:()=>tab==='recettes'||S.rec.outil},
+ {x:'Choisis Bois, puis Pierre, et appuie sur Essayer. C’est comme ça qu’on découvre des objets.',c:()=>tab!=='recettes'?ong('recettes'):`[data-a=${choix.length===2?'essaie]':`choix][data-k=${choix.includes('bois')?'pierre':'bois'}]`}`,ok:()=>S.rec.outil},
+ {x:'Première découverte, bravo ! Elle t’a rapporté du savoir. Allons le dépenser.',c:()=>ong('savoir'),ok:()=>tab==='savoir'||S.tech.etabli},
+ {x:'Recherche « Établi » : tu pourras bientôt bâtir un atelier.',c:()=>tab!=='savoir'?ong('savoir'):'[data-a=cherche][data-k=etabli]',ok:()=>S.tech.etabli},
+ {x:'Il te reste des vivres. Ouvre l’onglet Colonie.',c:()=>ong('colonie'),ok:()=>tab==='colonie'||S.pop>3},
+ {x:'Accueille un nouveau colon. Il ira travailler là où il reste une place.',c:()=>tab!=='colonie'?ong('colonie'):'[data-a=colon]',ok:()=>S.pop>3},
+ {x:'Le secret, c’est l’emplacement : un potager près d’un lac produit plus. Avant de construire, « Comparer les cases » te montre les meilleures places.',c:()=>'#cadre'},
+ {x:'Tu sais l’essentiel ! Si tu hésites, suis la « prochaine envie ». Et tu peux fermer le jeu quand tu veux, la colonie continue.',c:()=>'.envie'}];
+const avancer=()=>{if(++S.guide>=GUIDE.length){S.guide=99;derniere=Date.now();astuces(1);tab='lieu';sel=0}};
+// Conseils : une seule fois chacun, au moment où ils deviennent utiles
+const ASTUCES={
+ plein:[()=>Object.keys(RES).some(k=>a(S,k)>=cap(S)),'Ton stock est plein, son chiffre passe en orange. Dépense-le, ou construis un entrepôt pour garder plus.'],
+ arret:[()=>pleins().length>0,'Une bulle dorée ? La réserve du bâtiment est pleine et il s’est arrêté. Récolte-la pour le relancer. L’améliorer agrandit sa réserve.'],
+ question:[()=>S.tuiles.some((t,i)=>aFaire(i)),'Un « ? » sur une case veut dire qu’elle attend quelque chose de toi. Touche-la pour savoir quoi.'],
+ logis:[()=>S.pop>=places(S)&&S.t>150,'Toutes les places sont prises. Une cabane sur une plaine permettra d’accueillir d’autres colons.'],
+ niveau:[()=>S.tuiles.some(montable),'La flèche verte veut dire que tu as de quoi améliorer ce bâtiment tout de suite.'],
+ chantier:[()=>S.tuiles.some(t=>t.b&&t.l>=4),'Les améliorations deviennent chères. Verse tes ressources en plusieurs fois, et concentre-toi sur un bâtiment à la fois.'],
+ gene:[()=>S.tuiles.some((t,i)=>t.b&&totGene(S,i,t.b)),'Un bâtiment en gêne un autre : touche-le pour voir les liens rouges. Le déplacer est gratuit.'],
+ grande:[()=>!!S.spe,'Une grande commande est arrivée dans l’onglet Commandes. Tu choisiras ta récompense.'],
+ caravane:[()=>Object.keys(S.autres).length>0,'Tes vallées peuvent s’entraider : envoie des caravanes depuis l’onglet Colonie.'],
+ verrou:[()=>S.tuiles.some(t=>t.b&&!BAT[t.b].mer&&t.l>=niveauMax(S)&&t.l<NIVMAX),'Ce bâtiment est au maximum pour l’instant. L’hôtel de ville débloquera les niveaux suivants.'],
+ vallees:[()=>S.vallee===0&&S.foyer>=4,'Une deuxième vallée s’ouvre à toi, dans l’onglet Colonie. Celle-ci continuera de vivre sans toi.'],
+ terres:[()=>anneau(S)>1,'De nouvelles terres ! Le bouton Zoom aide à mieux voir la carte.'],
+ commandes:[()=>S.tech.marches,'L’onglet Commandes est ouvert. Livre des objets quand tu veux : tu gagnes du renom pour des bonus définitifs.'],
+ quartiers:[()=>S.tech.urbanisme,'Trois bâtiments précis qui se touchent forment un quartier. La liste est dans l’onglet Colonie.'],
+ vocation:[()=>S.tech.conseil,'Tu peux donner une vocation à ta colonie, dans l’onglet Colonie. Change-la quand tu veux.'],
+ special:[()=>S.tech.savoirfaire,'Au niveau 3, un bâtiment peut se spécialiser : plus de production, ou un voisinage doublé.'],
+ troc:[()=>S.tech.comptoir,'Trop d’une ressource ? Échange-la au comptoir, dans l’onglet Colonie.'],
+ hdv:[()=>S.foyer===0&&S.t>120,'Ton campement peut devenir un véritable hôtel de ville. Touche-le : chaque niveau autorise de nouveaux bâtiments.'],
+ limite:[()=>S.foyer<HMAX&&Object.keys(BAT).filter(b=>LIMITE[b]&&nombre(S,b)>0&&complet(S,b)).length>=4,'Tu atteins le nombre maximum de plusieurs bâtiments. Améliore l’hôtel de ville pour en construire davantage.'],
+ merveilles:[()=>S.tech.merveilles,'Trois merveilles sont à ta portée. Touche l’hôtel de ville pour voir ce qu’elles demandent.']};
+let astuce='',derniere=0,cible='';
+// Petites notifications : seulement quand une possibilité apparaît, une à la fois, espacées, jamais répétées en boucle
+const pleins=()=>S.tuiles.filter(t=>bulle(t)===2);
+const NOTIFS={
+ savoir:[()=>neufs('savoir'),()=>'Une technologie est à ta portée','savoir'],
+ commandes:[()=>neufs('commandes'),()=>'Une commande est prête','commandes'],
+ colon:[()=>S.pop<places(S)&&peut(S,coutColon(S)),()=>'Un colon aimerait s’installer','colonie'],
+ exploit:[()=>Object.keys(EXPL).some(k=>exploitPret(S,k)),()=>'Exploit accompli !','colonie'],
+ niveau:[()=>S.tuiles.some(montable),()=>'Un bâtiment peut être amélioré','lieu'],
+ recolte:[()=>pleins().length>0,()=>pleins().length>1?pleins().length+' bâtiments sont pleins':'Une réserve est pleine','lieu'],
+ action:[()=>S.tuiles.some((t,i)=>aFaire(i)),()=>'Une case attend une décision','lieu']};
+const ESPACE=60e3,REPOS=6*60e3,avant={},montree={};let notif='',finNotif=0,derniereNotif=0;
+function notifier(){const n=Date.now(),b=$('notif'),calme=S.guide<GUIDE.length||astuce||mode||S.muet||$('dlg').open;
+ for(const k in NOTIFS){const v=!!NOTIFS[k][0]();if(v&&avant[k]===false)avant[k]='attend';else if(!v)avant[k]=false;else if(avant[k]===undefined)avant[k]=true}
+ if(notif&&(calme||n>finNotif||!NOTIFS[notif][0]()||tab===NOTIFS[notif][2]&&tab!=='lieu'))notif='';
+ if(!notif&&!calme&&n-derniereNotif>ESPACE)for(const k in NOTIFS)if(avant[k]==='attend'){if(tab===NOTIFS[k][2]&&tab!=='lieu'){avant[k]=true;continue}if(n-(montree[k]||0)<REPOS)continue;avant[k]=true;notif=k;montree[k]=derniereNotif=n;finNotif=n+7000;break}
+ b.hidden=!notif;if(notif)pose('notif',pas1({savoir:'savoir',commandes:'commandes',colon:'colon',exploit:'renom',niveau:'lieu',action:'lieu',recolte:pleins().length?produit(pleins()[0]):'bois'}[notif])+`<span>${NOTIFS[notif][1]()}</span>`)}
+$('notif').addEventListener('click',()=>{const k=notif;if(!k)return;notif='';tab=NOTIFS[k][2];const l={niveau:montable,recolte:t=>bulle(t)===2,action:(t,i)=>!!aFaire(i)}[k];if(l)sel=Math.max(0,S.tuiles.findIndex(l));$('panneau').scrollTop=0;rendu(1)});
+const astuces=tout=>{for(const k in ASTUCES)if(!S.astuces[k]&&ASTUCES[k][0]()){if(tout)S.astuces[k]=1;else{astuce=k;return}}};
+function coach(){const h=$('halo'),b=$('bulle');
+ if($('dlg').open){h.hidden=b.hidden=true;return}
+ while(S.guide<GUIDE.length&&GUIDE[S.guide].ok?.())avancer();
+ const g=GUIDE[S.guide];if(!g&&!astuce&&!mode&&Date.now()-derniere>25000)astuces();
+ if(!g&&!astuce){h.hidden=b.hidden=true;return}
+ b.hidden=false;pose('bulle',pas1('colon')+(g?`<p>${g.x}</p><div class="w"><small>${S.guide+1} sur ${GUIDE.length}</small><span class="w"><button class="nu" data-a="passer">Passer le guide</button>${g.ok?'':`<button class="go" data-a="suite">${S.guide===GUIDE.length-1?'Jouer':'Suivant'}</button>`}</span></div>`:`<p>${ASTUCES[astuce][1]}</p><div class="w"><small>Conseil</small><button class="go" data-a="compris">Compris</button></div>`));
+ const e=g&&document.querySelector(g.c());h.hidden=!e;const tete=document.querySelector('header').offsetHeight;
+ if(!e){b.style.top='auto';b.style.bottom='14px';return}
+ const id=S.guide+g.c();if(id!==cible){cible=id;if($('panneau').contains(e))e.scrollIntoView({block:'center'})}
+ const r=(e.querySelector('polygon')||e).getBoundingClientRect();Object.assign(h.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
+ const haut=r.top+r.height/2>innerHeight/2;b.style.top=haut?tete+10+'px':'auto';b.style.bottom=haut?'auto':'14px'}
+$('panneau').addEventListener('scroll',()=>S&&coach());addEventListener('resize',()=>S&&rendu(1));$('dlg').addEventListener('close',()=>rendu(1));
+const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+const montreCode=()=>{demande('Ton code de sauvegarde','<textarea id="code" rows="4" readonly aria-label="Code de sauvegarde"></textarea>Copie-le et garde-le dans tes notes.','Fermer');$('code').value=code();$('code').select()};
+const monte=i=>{const t=S.tuiles[i],x=J.ameliore(S,i);dit(x==='monte'?BAT[t.b].n+(BAT[t.b].mer?' : la merveille est achevée !':' : niveau '+t.l+' !'):x?'Ressources versées':'Rien à verser pour l’instant')};
+// Récolte : quelques icônes s'envolent vers la barre du haut
+const mouv=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+function envol(i,k,n){const g=$('carte').children[i]?.getBoundingClientRect();if(!g)return;const x=g.left+g.width/2,y=g.top+g.height*.25,c=$(k==='savoir'?'tete':'res').getBoundingClientRect(),li=[...$('res').children].find(e=>e.textContent.startsWith(RES[k]||'?')),b=(k==='savoir'?$('tete').children[1]:li)?.getBoundingClientRect(),bx=Math.max(c.left+14,Math.min(c.right-14,b?b.left+14:c.right)),by=c.top+c.height/2;
+ const m=document.createElement('div');m.className='gagne';m.textContent='+'+f(n);m.style.cssText=`left:${x-16}px;top:${y-34}px`;document.body.append(m);if(!m.animate){setTimeout(()=>m.remove(),900);return}m.animate([{transform:'none',opacity:1},{transform:`translateY(${mouv?-34:0}px)`,opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>m.remove();
+ if(mouv)for(let j=0;j<5;j++){const e=document.createElement('div');e.className='vole';e.innerHTML=pas1(k);e.style.cssText=`left:${x-15}px;top:${y-15}px`;document.body.append(e);const dx=(j-2)*17,dy=-22-(j%2)*14;e.animate([{transform:'scale(.6)'},{transform:`translate(${dx}px,${dy}px)`,offset:.35,easing:'ease-in'},{transform:`translate(${bx-x}px,${by-y}px) scale(.6)`,opacity:.9}],{duration:620+j*70,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()}}
+const recolter=i=>{const t=S.tuiles[i],k=produit(t);if(k!=='savoir'&&cap(S)-a(S,k)<Math.min(t.q*.1,10))return false;const n=J.recolte(S,i);if(n>0)envol(i,k,n);return n>0};
+const A={recolte:()=>{if(!recolter(sel))dit('Stock plein : dépense ou agrandis un entrepôt',3500)},tout:()=>{let n=0;S.tuiles.forEach((t,i)=>{if(bulle(t)&&recolter(i))n++});if(!n)dit('Stock plein : dépense ou agrandis un entrepôt',3500)},
+ regles,muet:()=>{S.muet=!S.muet},copie:()=>{const e=()=>montreCode();try{navigator.clipboard.writeText(code()).then(()=>dit('Code copié, garde-le dans tes notes'),e)}catch{e()}},
+ colle:()=>demande('Entrer un code','Il remplacera la partie en cours.<br><br><textarea id="code" rows="4" aria-label="Code à restaurer"></textarea>','Restaurer',()=>{try{const n=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(!n.v||!Array.isArray(n.tuiles)||!n.stock||!n.tuiles.every(t=>!t.b||BAT[t.b]))throw 0;const run=S.run+1;S=migre(n);S.run=run;sel=1;mode=null;reprend();garde();nuage();rendu(1);dit('Partie restaurée')}catch{dit('Ce code n’est pas valide')}}),
+ zoom:()=>{zoom=!zoom},stop:()=>{mode=null},placer:k=>{mode={b:k};$('mot').textContent=''},bouger:()=>{mode={b:S.tuiles[sel].b,de:sel}},spec:k=>J.specialise(S,sel,k),livrer:k=>{if(J.livrer(S,+k))dit('Commande livrée')},remplace:k=>J.remplace(S,+k),grande:k=>{if(J.grande(S,k))dit('Grande commande livrée : '+PRIMES[k][0].toLowerCase())},passe:()=>J.passe(S),caravane:()=>{const n=envoie(S,convoi.v,convoi.k,1e9,Date.now());if(n)dit(`La caravane part avec ${n} ${RES[convoi.k].toLowerCase()}`)},parf:k=>{if(J.perfectionne(S,k))dit(PARF[k][0]+' : niveau '+parf(S,k))},
+ case:(k,e)=>{const i=+e.dataset.i;if(!mode&&bulle(S.tuiles[i])){if(recolter(i))return;dit('Stock plein : dépense ou agrandis un entrepôt',3500)}if(mode&&eligible(mode.b,i)){if(mode.de!=null)J.deplace(S,mode.de,i);mode=null}sel=i;tab='lieu';$('panneau').scrollTop=0},onglet:k=>{tab=k;mode=null;$('panneau').scrollTop=0},
+ ramasse:()=>J.ramasse(S,sel),batir:k=>{if(J.batir(S,sel,k)){$('panneau').scrollTop=0;if(postes(S.tuiles[sel])&&!S.tuiles[sel].w)dit('Construit, mais aucun colon n’est libre pour y travailler')}},
+ ameliore:()=>monte(sel),amel:k=>monte(+k),voir:k=>{sel=+k;$('panneau').scrollTop=0},reprendre:()=>J.reprendDon(S,sel),demonte:()=>{if(!J.demonte(S,sel))dit('Des colons logent encore ici')},
+ plus:()=>J.ouvrier(S,sel,1),moins:()=>J.ouvrier(S,sel,-1),regle:k=>J.regle(S,sel,k),
+ chantier:()=>{const x=J.chantier(S);dit(x==='monte'?HDV[S.foyer]+' : hôtel de ville niveau '+(S.foyer+1)+' !':x?'Ressources versées':'Rien à verser pour l’instant')},
+ choix:k=>{if(choix.length===2)choix=[];choix.push(k)},
+ essaie:()=>{const r=J.essaie(S,...choix);dit(r.r?(r.deja?'Tu connais déjà : ':'Découverte : ')+RES[r.r]:'Rien d’intéressant avec ce mélange');choix=[]},
+ fabrique:(k,e)=>J.fabrique(S,k,+e.dataset.n),annule:k=>J.annule(S,+k),
+ cherche:k=>{if(J.cherche(S,k))dit(TECH[k].n+' : acquis')},colon:()=>J.colon(S),colons:()=>{let n=0;while(J.colon(S))n++;dit(n+' colons accueillis')},repartir:()=>dit(J.repartir(S)+' colons placés'),source:k=>dit(source(k),5000),suite:()=>avancer(),passer:()=>{S.guide=99;astuces(1)},compris:()=>{S.astuces[astuce]=1;astuce='';derniere=Date.now()},voc:k=>{S.voc=k},troc:()=>J.troc(S,...troc),
+ reclame:k=>{const g=J.reclame(S,k);if(g)dit('+'+g+' renom')},voyage:k=>{const v=+k,deja=!!S.autres[v];S.at=Date.now();S=voyage(S,v);sel=0;tab='lieu';mode=null;astuce='';for(const x in avant)delete avant[x];$('panneau').scrollTop=0;reprend();dit(deja?VALLEES[v][0]:'Une nouvelle colonie commence !')},
+ raz:()=>demande('Tout recommencer ?','Toutes tes vallées, ton renom et tes exploits seront effacés pour de bon.','Tout effacer',()=>{S=neuf(S.run+1);vallee(0);sel=0;mode=null;tab='lieu';garde();nuage();rendu(1)})};
+const agit=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!S)return;A[b.dataset.a](b.dataset.k,b);garde();rendu(1)};
+document.addEventListener('click',agit);
+$('carte').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();agit(e)}});
+addEventListener('pointerdown',()=>{doigt=true});for(const x of['pointerup','pointercancel'])addEventListener(x,()=>setTimeout(()=>doigt=false,60));
+document.addEventListener('change',e=>{if(e.target.id==='ck')convoi.k=e.target.value;if(e.target.id==='cv')convoi.v=+e.target.value;if(e.target.id==='tx')troc[0]=e.target.value;if(e.target.id==='ty')troc[1]=e.target.value;e.target.blur();rendu(1)});
+
+// Sauvegarde : navigateur tout de suite, compte Claude ensuite. La partie la plus avancée gagne.
+const CLE='braises-1';let ref=null,envoi=false,dernier=-1;
+const mieux=(x,y)=>!y||x&&(x.run>y.run||x.run===y.run&&(x.total||x.t)>(y.total||y.t))?x:y;
+const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch{}};
+async function nuage(){if(!ref||!pret||envoi||S.t===dernier)return;envoi=true;try{dernier=S.t;await ref.set({j:JSON.stringify(S)})}catch{dernier=-1}envoi=false}
+async function relit(){const x=await ref.get();if(x.metadata?.fromCache&&!x.exists)throw 0;if(x.exists){const n=migre(JSON.parse(x.data().j));if(mieux(n,S)===n&&(n.run>S.run||n.total>S.total+5)){S=n;mode=null;reprend()}vallee(S.vallee)}pret=true}
+const arrive=()=>{for(const c of arrivages(S,Date.now()))dit(`Une caravane arrive : +${c.q} ${RES[c.k].toLowerCase()}`,4000)};
+function reprend(){const s=(Date.now()-S.at)/1000;if(s<=0)return;avance(S,s);S.at=Date.now();arrive();garde();
+ if(s>600&&S.guide>=GUIDE.length){const T={};let p=0;S.tuiles.forEach(t=>{const k=produit(t);if(bulle(t)){T[k]=(T[k]||0)+f(t.q);if(bulle(t)===2)p++}});const L=Object.keys(T);if(L.length)demande('Content de te revoir','Des récoltes t’attendent sur la carte :<br><br>'+L.map(k=>pas1(k)+'<b>'+T[k]+'</b> '+(k==='savoir'?'savoir':RES[k].toLowerCase())).join(' &nbsp; ')+(p?'<br><br>'+(p>1?p+' bâtiments sont pleins et attendent':'Un bâtiment est plein et attend')+' ta visite.':''),'Aller récolter',()=>{tab='lieu'},'accueil')}rendu(1)}
+function debut(d){let l=null;try{l=JSON.parse(localStorage.getItem(CLE))}catch{}
+ S=migre(JSON.parse(JSON.stringify(mieux(d?.v?d:null,l)||null)))||neuf();const nouveau=!S.t;if(S.guide===99&&!Object.keys(S.astuces).length)astuces(1);derniere=Date.now()-15000;reprend();rendu(1);if(nouveau)bienvenue();navigator.storage?.persist?.().catch(()=>{});
+ let n=0;setInterval(()=>{const s=(Date.now()-S.at)/1000;if(s>120)reprend();else if(s>0){avance(S,s,dit);S.at=Date.now();arrive()}rendu();if(++n%10===0)garde();if(n%60===0)nuage()},500);
+ (async()=>{try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;ref=db.doc('data/users/'+await u.id()+'/braises');for(let i=0;i<5&&!pret;i++){try{await relit()}catch{await new Promise(r=>setTimeout(r,8000))}}nuage()}catch{}})()}
+document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidden){garde();nuage()}else if(ref)relit().catch(()=>{})});
+addEventListener('pagehide',()=>S&&garde());
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(debut):debut(window.claude?.hot?.data??null);
+}
+</script></body></html>
