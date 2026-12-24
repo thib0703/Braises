@@ -60,6 +60,7 @@ const TECH={
  foyers:{n:'Foyers en brique',a:1,s:125,r:['terrecuite'],d:'Une place de plus dans chaque cabane.'},
  cartographie:{n:'Cartographie',a:1,s:145,r:['eclaireurs','transmission'],d:'Révèle un troisième cercle de terres.'},
  prospection:{n:'Prospection',a:1,s:155,r:['taille','eclaireurs'],d:'Débloque la mine.'},
+ intendance:{n:'Intendance',a:1,s:80,r:['entreposage'],d:'Ajoute un bouton pour récolter tous les bâtiments d’un coup.'},
  comptoir:{n:'Comptoir',a:2,s:560,r:['cartographie'],d:'Troque 3 ressources contre 1, sans limite.'},
  metallurgie:{n:'Métallurgie',a:2,s:680,r:['prospection','terrecuite'],d:'Ateliers +30 %.'},
  roues:{n:'La roue',a:2,s:750,r:['cartographie','taille'],d:'Toutes les récoltes +20 %.'},
@@ -190,14 +191,16 @@ function vitesse(s,t){ // unités par seconde
  else m*=(S===1?1.25:1)*(t.b==='carriere'&&T.taille?1.3:1)*(t.b==='mine'&&T.vapeur?1.25:1)*(t.b==='glaisiere'?(aQ(s,'potiers')?1.3:1):t.b!=='quai'&&aQ(s,'mines')?1.25:1);
  return m*(T.roues?1.2:1)*(s.voc==='recolteurs'?1.2:1)*(1+.05*parf(s,'recolte'))}
 const capSavoir=s=>(cap(s)-60)*10; // réserve de savoir : modeste au départ, elle suit le stockage
+// Réserve propre à chaque bâtiment : pleine, il s'arrête jusqu'à la récolte
+const produit=t=>t.b==='atelier'?t.r:BAT[t.b]?.p;
+const capBat=t=>!postes(t)?0:t.b==='atelier'?10+10*t.l:t.b==='ecole'?120*t.l:80*t.l;
 const RESERVE=.15; // les ateliers laissent toujours ce fond de stock
 function pas(s,dt,dit){
  const C=cap(s);s.t+=dt;const CS=capSavoir(s),sv=n=>{s.savoir+=Math.max(0,Math.min(n,CS-s.savoir))};sv(.1*dt*multSavoir(s));majCmd(s);
  for(const t of s.tuiles){const v=vitesse(s,t)*dt;if(!v)continue;
-  if(t.b==='ecole')sv(v);
-  else if(t.b!=='atelier'){const n=Math.min(v,C-a(s,BAT[t.b].p));if(n>0)donne(s,BAT[t.b].p,n)}
-  else{let n=Math.min(v,C-a(s,t.r));const I=REC[t.r].i;for(const k in I)n=Math.min(n,(a(s,k)-C*RESERVE)/I[k]);
-   if(n>0){for(const k in I)s.stock[k]-=I[k]*n;donne(s,t.r,n)}}}
+  let n=Math.min(v,capBat(t)-(t.q||0));
+  if(t.b==='atelier'){const I=REC[t.r].i;for(const k in I)n=Math.min(n,(a(s,k)-C*RESERVE)/I[k]);if(n>0)for(const k in I)s.stock[k]-=I[k]*n}
+  if(n>0)t.q=(t.q||0)+n}
  let d=dt;while(s.file.length&&d>0){const f=s.file[0];if(f.reste>d){f.reste-=d;d=0}else{d-=f.reste;donne(s,f.r,1);if(--f.n)f.reste=REC[f.r].t;else s.file.shift()}}
  while(s.envie<ENVIES.length&&ENVIES[s.envie][1](s)){const e=ENVIES[s.envie++];s.savoir+=e[2];dit&&dit(`Envie comblée : +${e[2]} savoir`)}}
 function avance(s,sec,dit){sec=Math.min(sec,12*3600);const n=Math.max(1,Math.min(3000,Math.ceil(sec)));for(let i=0;i<n;i++)pas(s,sec/n,dit)}
@@ -206,13 +209,15 @@ const J={
  batir(s,i,b){const B=BAT[b],c=cout(s,b),t=s.tuiles[i];if(t.b||CARTE[i].t!==B.sur||CARTE[i].a>anneau(s)||B.tech&&!s.tech[B.tech]||B.mer&&aBat(s,b)||!peut(s,c))return;paie(s,c);const n={b,l:1,w:0};s.tuiles[i]=n;n.w=Math.max(0,Math.min(postes(n),libres(s)));return true},
  ameliore(s,i){const t=s.tuiles[i];if(!t.b||t.l>=NIVMAX||BAT[t.b].mer)return;const c=cout(s,t.b,t.l);if(!peut(s,c))return;paie(s,c);t.l++;if(libres(s)>0&&t.w<postes(t))t.w++;return true},
  demonte(s,i){const t=s.tuiles[i];if(!t.b)return;if(t.b==='cabane'){const p=places(s)-loge(s,i);if(p<s.pop)return}
-  for(let l=0;l<t.l;l++){const c=cout(s,t.b,l);for(const k in c)donne(s,k,c[k])}s.tuiles[i]={};return true},
+  for(let l=0;l<t.l;l++){const c=cout(s,t.b,l);for(const k in c)donne(s,k,c[k])}{const k=produit(t);if(k&&t.q){if(k==='savoir')s.savoir+=t.q;else donne(s,k,t.q)}}s.tuiles[i]={};return true},
  ouvrier(s,i,d){const t=s.tuiles[i];if(d>0?(libres(s)<1||t.w>=postes(t)):t.w<1)return;t.w+=d;return true},
  deplace(s,i,j){const t=s.tuiles[i];if(!t.b||s.tuiles[j].b||CARTE[j].t!==BAT[t.b].sur||CARTE[j].a>anneau(s))return;s.tuiles[j]=t;s.tuiles[i]={};return true},
  specialise(s,i,k){const t=s.tuiles[i];if(!s.tech.savoirfaire||t.l<3||!postes(t))return;t.s=t.s===k?'':k;return true},
  livrer(s,n){const c=s.cmd[n];if(!c||a(s,c.k)<c.q)return;s.stock[c.k]-=c.q;const m=multCmd(s);s.savoir+=Math.round(c.s*m);s.renom+=c.r*m;s.livre++;s.cmd.splice(n,1,commande(s,s.cmd.map(c=>c.k)));return true},
  remplace(s,n){s.cmd.splice(n,1,commande(s,s.cmd.map(c=>c.k)));return true},
  perfectionne(s,k){const c=coutParf(s,k);const d=coutParfS(s,k);if(s.renom+1e-9<c||s.savoir<d)return;s.renom-=c;s.savoir-=d;s.parf[k]=parf(s,k)+1;return true},
+ recolte(s,i){const t=s.tuiles[i],k=produit(t);if(!k||!(t.q>=1))return 0;const n=k==='savoir'?t.q:Math.min(t.q,cap(s)-a(s,k));if(n<=0)return 0;if(k==='savoir')s.savoir+=n;else donne(s,k,n);t.q-=n;s.recoltes=(s.recoltes||0)+1;return n},
+ regle(s,i,r){const t=s.tuiles[i];if(t.r&&t.q)donne(s,t.r,t.q);t.q=0;t.r=r;return true},
  repartir(s){let n=0;while(libres(s)>0){const t=s.tuiles.filter(t=>t.b&&(t.w||0)<postes(t)).sort((x,y)=>x.w/postes(x)-y.w/postes(y))[0];if(!t)break;t.w++;n++}return n},
  ramasse(s,i){const k={foret:'bois',plaine:'vivres',colline:'pierre'}[CARTE[i].t];if(!k)return;const n=Math.min(2,cap(s)-a(s,k));if(n<=0)return;donne(s,k,n);return k},
  colon(s){const c=coutColon(s);if(s.pop>=places(s)||!peut(s,c))return;paie(s,c);s.pop++;const t=s.tuiles.find(t=>t.b&&t.w<postes(t));if(t)t.w++;return true},
@@ -222,4 +227,4 @@ const J={
  annule(s,i){const f=s.file[i];if(!f)return;for(const k in REC[f.r].i)donne(s,k,REC[f.r].i[k]*f.n);s.file.splice(i,1);return true},
  troc(s,x,y){if(!s.tech.comptoir||x===y||a(s,x)<15)return;s.stock[x]-=15;donne(s,y,5);return true},
  chantier(s){if(!s.tech.foyer||s.foyer>=4||!peut(s,FOYER[s.foyer]))return;paie(s,FOYER[s.foyer]);s.foyer++;return true}};
-if(typeof module!=='undefined')module.exports={RES,REC,BAT,TECH,FOYER,CARTE,ENVIES,neuf,pas,avance,J,cap,places,libres,cout,coutColon,postes,a,anneau,peut,NIVMAX,vitesse,migre,quartiers,QUART,TRI,vallee,bonus,donneA,coutParf,PARF,TER,VOIS};
+if(typeof module!=='undefined')module.exports={RES,REC,BAT,TECH,FOYER,CARTE,ENVIES,neuf,pas,avance,J,cap,places,libres,cout,coutColon,postes,a,anneau,peut,NIVMAX,vitesse,migre,quartiers,QUART,TRI,vallee,bonus,donneA,coutParf,PARF,TER,VOIS,capBat,produit};
