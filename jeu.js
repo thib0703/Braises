@@ -42,9 +42,9 @@ const BAT={
  jardin:{n:'Jardin',sur:'plaine',c:{planche:10,poterie:6},tech:'jardins',sou:1,d:'Aucun colon : il renforce les écoles et agrandit les cabanes voisines (+1 place par niveau, 5 au plus).'},
  marche:{n:'Marché',sur:'plaine',c:{planche:20,toile:4,corde:4},tech:'marches',sou:1,d:'Récompenses des commandes +3 % par niveau et par bâtiment voisin.'},
  forge:{n:'Forge',sur:'plaine',c:{brique:20,bloc:10,lingot:6},tech:'forgeage',sou:1,d:'Aucun colon : elle renforce les mines, carrières et ateliers voisins.'},
- observatoire:{n:'Observatoire',sur:'montagne',c:{verre:60,engrenage:30,livre:40,bloc:120},tech:'merveilles',mer:1,d:'Merveille unique : tout le savoir +40 %.'},
- phare:{n:'Grand Phare',sur:'eau',c:{brique:150,vitrail:25,chaudiere:15},tech:'merveilles',mer:1,d:'Merveille unique : récompenses des commandes +50 %.'},
- horloge:{n:'Grande Horloge',sur:'plaine',c:{mecanisme:30,brique:120,automate:12},tech:'merveilles',mer:1,d:'Merveille unique : +25 % pour tout bâtiment à 2 cases ou moins.'}};
+ observatoire:{n:'Observatoire',sur:'montagne',c:{verre:90,engrenage:45,livre:60,bloc:200},tech:'merveilles',mer:1,d:'Merveille unique : tout le savoir +40 %.'},
+ phare:{n:'Grand Phare',sur:'eau',c:{brique:250,vitrail:40,chaudiere:25},tech:'merveilles',mer:1,d:'Merveille unique : récompenses des commandes +50 %.'},
+ horloge:{n:'Grande Horloge',sur:'plaine',c:{mecanisme:45,brique:200,automate:20},tech:'merveilles',mer:1,d:'Merveille unique : +25 % pour tout bâtiment à 2 cases ou moins.'}};
 const AGES=['Âge du bois','Âge de la pierre','Âge du cuivre','Âge de la vapeur'];
 const TECH={
  etabli:{n:'Établi',a:0,s:12,r:[],d:'Débloque l’atelier, qui automatise une recette.'},
@@ -60,21 +60,21 @@ const TECH={
  foyers:{n:'Foyers en brique',a:1,s:125,r:['terrecuite'],d:'Une place de plus dans chaque cabane.'},
  cartographie:{n:'Cartographie',a:1,s:145,r:['eclaireurs','transmission'],d:'Révèle un troisième cercle de terres.'},
  prospection:{n:'Prospection',a:1,s:155,r:['taille','eclaireurs'],d:'Débloque la mine.'},
- comptoir:{n:'Comptoir',a:2,s:375,r:['cartographie'],d:'Troque 3 ressources contre 1, sans limite.'},
- metallurgie:{n:'Métallurgie',a:2,s:450,r:['prospection','terrecuite'],d:'Ateliers +30 %.'},
- roues:{n:'La roue',a:2,s:500,r:['cartographie','taille'],d:'Toutes les récoltes +20 %.'},
- foyer:{n:'Le Grand Foyer',a:2,s:625,r:['metallurgie','foyers'],d:'Débloque le grand chantier du campement.'},
+ comptoir:{n:'Comptoir',a:2,s:560,r:['cartographie'],d:'Troque 3 ressources contre 1, sans limite.'},
+ metallurgie:{n:'Métallurgie',a:2,s:680,r:['prospection','terrecuite'],d:'Ateliers +30 %.'},
+ roues:{n:'La roue',a:2,s:750,r:['cartographie','taille'],d:'Toutes les récoltes +20 %.'},
+ foyer:{n:'Le Grand Foyer',a:2,s:940,r:['metallurgie','foyers'],d:'Débloque le grand chantier du campement.'},
  peche:{n:'Pêche',a:1,s:70,r:['eclaireurs','tressage'],d:'Débloque le quai, à bâtir sur le lac.'},
  marches:{n:'Marchés',a:1,s:85,r:['transmission'],d:'Débloque le marché et les commandes, qui rapportent du renom.'},
  urbanisme:{n:'Urbanisme',a:1,s:100,r:['entreposage','transmission'],d:'Révèle les quartiers : trois bâtiments précis qui se touchent donnent un grand bonus.'},
  jardins:{n:'Jardins',a:1,s:115,r:['terrecuite','conseil'],d:'Débloque le jardin.'},
  meunerie:{n:'Meunerie',a:1,s:145,r:['irrigation','taille'],d:'Débloque le moulin.'},
- savoirfaire:{n:'Savoir-faire',a:2,s:425,r:['conseil','taille'],d:'Spécialise les bâtiments de niveau 3 : rendement ou rayonnement.'},
- forgeage:{n:'Forge',a:2,s:550,r:['metallurgie'],d:'Débloque la forge.'},
- expeditions:{n:'Expéditions',a:3,s:1520,r:['cartographie','roues'],d:'Révèle le quatrième et dernier cercle de terres.'},
- vapeur:{n:'Machine à vapeur',a:3,s:1800,r:['metallurgie','roues'],d:'Ateliers et mines +25 %.'},
- merveilles:{n:'Merveilles',a:3,s:2600,r:['foyer','vapeur'],d:'Débloque trois bâtiments uniques et spectaculaires.'},
- automates:{n:'Automates',a:3,s:3600,r:['vapeur','savoirfaire'],d:'Un poste sans colon produit quand même à moitié.'}};
+ savoirfaire:{n:'Savoir-faire',a:2,s:640,r:['conseil','taille'],d:'Spécialise les bâtiments de niveau 3 : rendement ou rayonnement.'},
+ forgeage:{n:'Forge',a:2,s:820,r:['metallurgie'],d:'Débloque la forge.'},
+ expeditions:{n:'Expéditions',a:3,s:2740,r:['cartographie','roues'],d:'Révèle le quatrième et dernier cercle de terres.'},
+ vapeur:{n:'Machine à vapeur',a:3,s:3240,r:['metallurgie','roues'],d:'Ateliers et mines +25 %.'},
+ merveilles:{n:'Merveilles',a:3,s:4680,r:['foyer','vapeur'],d:'Débloque trois bâtiments uniques et spectaculaires.'},
+ automates:{n:'Automates',a:3,s:6480,r:['vapeur','savoirfaire'],d:'Un poste sans colon produit quand même à moitié.'}};
 const VOC={artisans:['Artisans','Ateliers +40 %'],batisseurs:['Bâtisseurs','Constructions −20 %'],savants:['Savants','Savoir +40 %'],recolteurs:['Récolteurs','Récoltes +20 %']};
 const FOYER=[{bloc:40,planche:60},{brique:60,corde:40},{lingot:40,meuble:20,lanterne:20},{toile:30,ragout:30,cuivre:20,charrette:10}];
 const SAISONS=[['Printemps','Potagers et lin +25 %'],['Été','Carrières, glaisières, mines et quais +25 %'],['Automne','Scieries +25 %'],['Hiver','Ateliers et écoles +25 %']],DUREE=240;
@@ -157,9 +157,9 @@ const multCmd=s=>{let m=1;s.tuiles.forEach((t,i)=>{if(t.b==='marche')m+=.03*t.l*
 function commande(s,pris=[]){const L=Object.keys(REC).filter(k=>s.rec[k]&&!pris.includes(k)),k=L[(s.tir=(s.tir||0)+1)*7%L.length]||'planche',v=60*1.07**Math.min(s.livre,45),q=Math.max(2,Math.min(Math.round(v/val(k)),Math.floor(cap(s)*.6)));return{k,q,s:Math.round(q*val(k)*.22)+6,r:1+Math.floor(s.livre/12)}}
 function majCmd(s){if(!s.tech.marches)return;while(s.cmd.length<3)s.cmd.push(commande(s,s.cmd.map(c=>c.k)))}
 
-const neuf=(run=0)=>({v:3,run,t:0,at:Date.now(),pop:3,savoir:0,stock:{bois:30,vivres:15},vu:{bois:1,vivres:1},rec:{planche:1},essais:{},tech:{},tuiles:CARTE.map(()=>({})),file:[],voc:'',foyer:0,envie:0,vallee:0,parf:{},renom:0,livre:0,tir:0,cmd:[]});
+const neuf=(run=0)=>({v:3,run,t:0,at:Date.now(),pop:3,savoir:0,stock:{bois:30,vivres:15},vu:{bois:1,vivres:1},rec:{planche:1},essais:{},tech:{},tuiles:CARTE.map(()=>({})),file:[],voc:'',foyer:0,envie:0,vallee:0,parf:{},renom:0,livre:0,tir:0,cmd:[],guide:0,astuces:{}});
 // Complète une partie créée avec une version plus ancienne
-function migre(s){if(!s?.v)return null;const n=neuf(s.run);for(const k in n)if(!(k in s))s[k]=n[k];while(s.tuiles.length<CARTE.length)s.tuiles.push({});
+function migre(s){if(!s?.v)return null;if(!('guide' in s))s.guide=99;const n=neuf(s.run);for(const k in n)if(!(k in s))s[k]=n[k];while(s.tuiles.length<CARTE.length)s.tuiles.push({});
  if(s.v<3){s.v=3;s.envie=0;while(s.envie<ENVIES.length&&ENVIES[s.envie][1](s))s.envie++}vallee(s.vallee);return s}
 const anneau=s=>s.tech.expeditions?4:s.tech.cartographie?3:s.tech.eclaireurs?2:1;
 const saison=s=>Math.floor(s.t/DUREE)%4;
@@ -213,6 +213,7 @@ const J={
  livrer(s,n){const c=s.cmd[n];if(!c||a(s,c.k)<c.q)return;s.stock[c.k]-=c.q;const m=multCmd(s);s.savoir+=Math.round(c.s*m);s.renom+=c.r*m;s.livre++;s.cmd.splice(n,1,commande(s,s.cmd.map(c=>c.k)));return true},
  remplace(s,n){s.cmd.splice(n,1,commande(s,s.cmd.map(c=>c.k)));return true},
  perfectionne(s,k){const c=coutParf(s,k);const d=coutParfS(s,k);if(s.renom+1e-9<c||s.savoir<d)return;s.renom-=c;s.savoir-=d;s.parf[k]=parf(s,k)+1;return true},
+ repartir(s){let n=0;while(libres(s)>0){const t=s.tuiles.filter(t=>t.b&&(t.w||0)<postes(t)).sort((x,y)=>x.w/postes(x)-y.w/postes(y))[0];if(!t)break;t.w++;n++}return n},
  ramasse(s,i){const k={foret:'bois',plaine:'vivres',colline:'pierre'}[CARTE[i].t];if(!k)return;const n=Math.min(2,cap(s)-a(s,k));if(n<=0)return;donne(s,k,n);return k},
  colon(s){const c=coutColon(s);if(s.pop>=places(s)||!peut(s,c))return;paie(s,c);s.pop++;const t=s.tuiles.find(t=>t.b&&t.w<postes(t));if(t)t.w++;return true},
  cherche(s,k){const T=TECH[k];if(s.tech[k]||s.savoir<T.s||!T.r.every(r=>s.tech[r]))return;s.savoir-=T.s;s.tech[k]=1;return true},
