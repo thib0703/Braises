@@ -25,12 +25,12 @@ header{padding:6px;background:var(--bois);box-shadow:inset 0 1px #ffffff50,0 2px
 #res{display:flex;overflow-x:auto;padding:2px 12px 6px;border-radius:0 0 13px 13px;font-size:14px;white-space:nowrap;scrollbar-width:none}
 #res span{flex:none}#res span+span{border-left:1.5px solid #dcb27c;padding-left:9px;margin-left:9px}#res b{font-variant-numeric:tabular-nums}.plein b{color:#b8430f}
 i.p{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}i.im{width:22px;height:22px;border-radius:0;margin-right:4px;vertical-align:-6px}h3 i.im{width:40px;height:40px;margin-right:8px;vertical-align:-14px}button i.im{width:26px;height:26px;vertical-align:-8px}h2 i.im{width:36px;height:36px;margin-right:8px;vertical-align:-11px}.l>h2{white-space:nowrap;flex:none}.l>h2+*{text-align:right}#onglets i.im{display:block;width:30px;height:30px;margin:0 auto 1px}#onglets button{line-height:1.2}@media(max-width:480px){.xl{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#onglets button{font-size:14px}}
-#cadre{background:radial-gradient(circle at 50% 45%,#a3c46d,#7fa851 55%,#5f8a41);position:relative;display:grid;grid-template-rows:auto minmax(0,1fr)}#zoom{box-shadow:inset 0 -4px #e3bd86,0 2px 4px #0003;position:absolute;right:10px;bottom:10px;background:var(--creme)}#aide:empty{display:none}#aide{margin:8px 10px 4px;grid-row:1;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--creme);box-shadow:0 2px #0003;border-radius:14px;padding:4px 4px 4px 12px;font-weight:700;font-size:15px}
+#cadre{background:radial-gradient(circle at 50% 45%,#a3c46d,#7fa851 55%,#5f8a41);position:relative;display:grid;grid-template-rows:auto minmax(0,1fr)}#zoom{box-shadow:inset 0 -4px #e3bd86,0 2px 4px #0003;position:absolute;right:10px;bottom:10px;background:var(--creme)}#notif{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 150px);display:flex;align-items:center;gap:4px;text-align:left;font-size:15px;background:var(--creme);animation:entre .3s}#notif[hidden]{display:none}#notif i.im{flex:none}@keyframes entre{from{transform:translateY(20px);opacity:0}}#aide:empty{display:none}#aide{margin:8px 10px 4px;grid-row:1;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--creme);box-shadow:0 2px #0003;border-radius:14px;padding:4px 4px 4px 12px;font-weight:700;font-size:15px}
 #carte{touch-action:manipulation;width:100%;height:100%;display:block;grid-row:2}#carte .v{font-size:12px;fill:#fff!important;paint-order:stroke;stroke:#46290f;stroke-width:3.5px;stroke-linejoin:round}#carte .c{cursor:pointer;outline:none}#carte g *{pointer-events:none}#carte .c>polygon{pointer-events:auto}.vg{object-fit:contain;flex:none}.ti{display:flex;gap:12px;align-items:center}#carte text{font:800 10px Nunito,sans-serif;text-anchor:middle;pointer-events:none}
 #carte .c:focus-visible polygon{stroke:#fff;stroke-width:3}
 </style>
 <header><div class="tete" id="tete"></div><div id="res" tabindex="0" aria-label="Ressources"></div></header>
-<div id="cadre"><svg id="carte" viewBox="-186 -164 372 328" role="group" aria-label="Carte de la colonie"></svg><button id="zoom" data-a="zoom">Zoom</button><div id="aide"></div></div>
+<div id="cadre"><svg id="carte" viewBox="-186 -164 372 328" role="group" aria-label="Carte de la colonie"></svg><button id="zoom" data-a="zoom">Zoom</button><div id="aide"></div><button id="notif" hidden></button></div>
 <style>
 #onglets{display:grid;grid-template-columns:repeat(5,auto);background:var(--plaque);border:6px solid #b06c3d;border-image:var(--bois) 6;box-shadow:0 -2px #7a4320,0 2px #7a4320;position:relative;z-index:1}
 #onglets button{border:0;border-radius:0;background:none;box-shadow:none;transform:none;padding:4px 2px 5px;font-size:15px}#onglets button+button{box-shadow:inset 1.5px 0 #dcb27c}#onglets button[aria-selected=true]{background:var(--creme);border-radius:13px;margin:-4px 0;box-shadow:0 0 0 2px #a5642f,0 3px 0 1px #7a4320;position:relative}
@@ -55,7 +55,7 @@ dialog{background:var(--pan);color:var(--ink);border:5px solid #b06c3d;border-ra
 <div id="mot" role="status"></div>
 <div id="halo" hidden></div><div id="bulle" role="status" hidden></div>
 <dialog id="dlg"></dialog>
-<script src="jeu.js?v=5"></script>
+<script src="jeu.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -170,7 +170,7 @@ function colonie(){const c=coutColon(S),pl=places(S),F=flux(),sa=saison(S),opt=(
  h+=`<div class="k"><h3>Quartiers</h3>${S.tech.urbanisme?`<p class="d">Trois bâtiments qui se touchent tous. Chaque quartier compte une fois, et un bâtiment peut servir à plusieurs.</p>${Object.entries(QUART).map(([k,q])=>`<div><b class="${aQ(S,k)?'oui':''}">${q.n}</b> ${aQ(S,k)?'<small class="oui">actif</small>':''}<br><small>${q.b.map(b=>BAT[b].n).join(' + ')} : ${q.d}</small></div>`).join('')}`:'<p class="d">Se révèlent avec la technologie Urbanisme.</p>'}</div>`;
  if(S.tech.comptoir)h+=`<div class="k"><h3>${pas1('troc')}Comptoir</h3><div class="w"><label>Donner 15 <select id="tx">${opt(troc[0],vus)}</select></label><label>Recevoir 5 <select id="ty">${opt(troc[1],vus)}</select></label></div>${bt('Troquer','troc',troc[0]!==troc[1]&&a(S,troc[0])>=15,'go')}</div>`;
  h+=`<div class="k"><h3>Flux par minute, stockage ${cap(S)}</h3><div class="g" style="gap:4px 24px">${vus.map(k=>`<div class="l"><span>${pas1(k)}${RES[k]}</span><span>${f(a(S,k))} <small class="${(F[k]||0)<0?'non':F[k]?'oui':''}">${F[k]?(F[k]>0?'+':'−')+parMin(Math.abs(F[k])):'stable'}</small></span></div>`).join('')}</div></div>`;
- return h+`<div class="k"><h3>Aide et sauvegarde</h3><p class="d">La partie se sauvegarde seule sur cet appareil. Le code sert à la garder à l’abri ou à la continuer ailleurs.</p><div class="w">${bt('Comment jouer','regles')}${bt('Copier mon code','copie')}${bt('Entrer un code','colle')}</div></div><div class="k"><h3>Nouvelle colonie</h3><p class="d">Trois vallées, trois cartes à penser autrement. Tu es dans la ${VALLEES[S.vallee][0]}.</p><div class="w">${VALLEES.map((v,i)=>bt(v[0],'raz',true,'',`data-k="${i}"`)).join('')}</div></div>`}
+ return h+`<div class="k"><h3>Aide et sauvegarde</h3><p class="d">La partie se sauvegarde seule sur cet appareil. Le code sert à la garder à l’abri ou à la continuer ailleurs.</p><div class="w">${bt('Comment jouer','regles')}${bt('Copier mon code','copie')}${bt('Entrer un code','colle')}${bt('Petites notifications : '+(S.muet?'non':'oui'),'muet')}</div></div><div class="k"><h3>Nouvelle colonie</h3><p class="d">Trois vallées, trois cartes à penser autrement. Tu es dans la ${VALLEES[S.vallee][0]}.</p><div class="w">${VALLEES.map((v,i)=>bt(v[0],'raz',true,'',`data-k="${i}"`)).join('')}</div></div>`}
 
 const ONG={lieu:['Lieu',lieu],recettes:['Recettes',recettes],savoir:['Savoir',savoir],commandes:['Commandes',commandes],colonie:['Colonie',colonie]};
 const neufs=k=>k==='savoir'?Object.keys(TECH).some(t=>!S.tech[t]&&S.savoir>=TECH[t].s&&TECH[t].r.every(x=>S.tech[x])):k==='commandes'?S.tech.marches&&S.cmd.some(c=>a(S,c.k)>=c.q):k==='colonie'?S.pop<places(S)&&peut(S,coutColon(S)):k==='lieu'?false:false;
@@ -179,7 +179,7 @@ function rendu(force){if(!S||!force&&(doigt||document.activeElement?.tagName==='
  pose('tete',`<b>Braises</b><span>${pas1('savoir')}${f(S.savoir)} savoir</span><span>${pas1('colon')}${S.pop}/${places(S)}<span class="xl"> colons</span></span><span>${pas1('s'+saison(S))}${SAISONS[saison(S)][0]}</span>`);
  pose('res',Object.keys(RES).filter(k=>S.vu[k]).map(k=>`<span class="${a(S,k)>=C?'plein':''}">${pas1(k)}${RES[k]} <b>${f(a(S,k))}</b></span>`).join(''));
  pose('onglets',Object.keys(ONG).map(k=>`<button role="tab" data-a="onglet" data-k="${k}" aria-selected="${k===tab}" class="${k!==tab&&neufs(k)?'nouv':''}">${pas1(k)}${ONG[k][0]}</button>`).join(''));
- const e=ENVIES[S.envie];pose('panneau',(e?`<p class="envie">Prochaine envie : <b>${e[0]}</b> (+${e[2]} savoir)</p>`:'')+ONG[tab][1]());coach();pose('aide',mode?`<span>${mode.de!=null?'Déplacer':'Placer'} : ${BAT[mode.b].n}</span><button data-a="stop">Annuler</button>`:'');pose('zoom',zoom?'Toute la carte':'Zoom');carte()}
+ const e=ENVIES[S.envie];pose('panneau',(e?`<p class="envie">Prochaine envie : <b>${e[0]}</b> (+${e[2]} savoir)</p>`:'')+ONG[tab][1]());coach();notifier();pose('aide',mode?`<span>${mode.de!=null?'Déplacer':'Placer'} : ${BAT[mode.b].n}</span><button data-a="stop">Annuler</button>`:'');pose('zoom',zoom?'Toute la carte':'Zoom');carte()}
 
 const demande=(titre,texte,oui,fn,image)=>{const d=$('dlg');d.innerHTML=`${image?`<img class="accueil" src="img/${image}.webp" alt="">`:''}<h2>${titre}</h2><p>${texte}</p><div class="w">${fn?'<button data-d="0">Annuler</button>':''}<button class="go" data-d="1">${oui}</button></div>`;d.onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;d.close();if(b.dataset.d==='1'&&fn)fn()};if(!d.open)d.showModal();d.scrollTop=0};
 const bienvenue=()=>demande('Bienvenue à Braises','Fais grandir une petite colonie, à ton rythme. On ne peut ni perdre ni reculer, et elle continue de travailler en ton absence.<br><br>Ta partie est gardée sur ce téléphone, sans compte.','C’est parti',null,'accueil');
@@ -219,6 +219,21 @@ const ASTUCES={
  foyer:[()=>S.tech.foyer,'Le grand chantier commence ! Touche le campement pour bâtir le Grand Foyer.'],
  merveilles:[()=>S.tech.merveilles,'Trois merveilles sont à ta portée. Touche le campement pour voir ce qu’elles demandent.']};
 let astuce='',derniere=0,cible='';
+// Petites notifications : seulement quand une possibilité apparaît, une à la fois, espacées, jamais répétées en boucle
+const brutPlein=()=>BRUT.find(k=>a(S,k)>=cap(S));
+const NOTIFS={
+ savoir:[()=>neufs('savoir'),()=>'Une technologie est à ta portée','savoir'],
+ commandes:[()=>neufs('commandes'),()=>'Une commande est prête','commandes'],
+ colon:[()=>neufs('colonie'),()=>'Un colon aimerait s’installer','colonie'],
+ niveau:[()=>S.tuiles.some(montable),()=>'Un bâtiment peut être amélioré','lieu'],
+ plein:[()=>!!brutPlein(),()=>'Réserve pleine : '+RES[brutPlein()].toLowerCase(),'colonie']};
+const ESPACE=60e3,REPOS=6*60e3,avant={},montree={};let notif='',finNotif=0,derniereNotif=0;
+function notifier(){const n=Date.now(),b=$('notif'),calme=S.guide<GUIDE.length||astuce||mode||S.muet||$('dlg').open;
+ for(const k in NOTIFS){const v=!!NOTIFS[k][0]();if(v&&avant[k]===false)avant[k]='attend';else if(!v)avant[k]=false;else if(avant[k]===undefined)avant[k]=true}
+ if(notif&&(calme||n>finNotif||!NOTIFS[notif][0]()||tab===NOTIFS[notif][2]&&tab!=='lieu'))notif='';
+ if(!notif&&!calme&&n-derniereNotif>ESPACE)for(const k in NOTIFS)if(avant[k]==='attend'){if(tab===NOTIFS[k][2]&&tab!=='lieu'){avant[k]=true;continue}if(n-(montree[k]||0)<REPOS)continue;avant[k]=true;notif=k;montree[k]=derniereNotif=n;finNotif=n+7000;break}
+ b.hidden=!notif;if(notif)pose('notif',pas1({savoir:'savoir',commandes:'commandes',colon:'colon',niveau:'lieu',plein:brutPlein()||'bois'}[notif])+`<span>${NOTIFS[notif][1]()}</span>`)}
+$('notif').addEventListener('click',()=>{const k=notif;if(!k)return;notif='';tab=NOTIFS[k][2];if(k==='niveau')sel=S.tuiles.findIndex(montable);$('panneau').scrollTop=0;rendu(1)});
 const astuces=tout=>{for(const k in ASTUCES)if(!S.astuces[k]&&ASTUCES[k][0]()){if(tout)S.astuces[k]=1;else{astuce=k;return}}};
 function coach(){const h=$('halo'),b=$('bulle');
  if($('dlg').open){h.hidden=b.hidden=true;return}
@@ -235,7 +250,7 @@ $('panneau').addEventListener('scroll',()=>S&&coach());addEventListener('resize'
 const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 const montreCode=()=>{demande('Ton code de sauvegarde','<textarea id="code" rows="4" readonly aria-label="Code de sauvegarde"></textarea>Copie-le et garde-le dans tes notes.','Fermer');$('code').value=code();$('code').select()};
 const monte=i=>dit(BAT[S.tuiles[i].b].n+' : niveau '+S.tuiles[i].l);
-const A={regles,copie:()=>{const e=()=>montreCode();try{navigator.clipboard.writeText(code()).then(()=>dit('Code copié, garde-le dans tes notes'),e)}catch{e()}},
+const A={regles,muet:()=>{S.muet=!S.muet},copie:()=>{const e=()=>montreCode();try{navigator.clipboard.writeText(code()).then(()=>dit('Code copié, garde-le dans tes notes'),e)}catch{e()}},
  colle:()=>demande('Entrer un code','Il remplacera la partie en cours.<br><br><textarea id="code" rows="4" aria-label="Code à restaurer"></textarea>','Restaurer',()=>{try{const n=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(!n.v||!Array.isArray(n.tuiles)||!n.stock||!n.tuiles.every(t=>!t.b||BAT[t.b]))throw 0;const run=S.run+1;S=migre(n);S.run=run;sel=1;mode=null;reprend();garde();nuage();rendu(1);dit('Partie restaurée')}catch{dit('Ce code n’est pas valide')}}),
  zoom:()=>{zoom=!zoom},stop:()=>{mode=null},placer:k=>{mode={b:k};dit('Total pour lui et ses voisins. Touche une case.')},bouger:()=>{mode={b:S.tuiles[sel].b,de:sel}},spec:k=>J.specialise(S,sel,k),livrer:k=>{if(J.livrer(S,+k))dit('Commande livrée')},remplace:k=>J.remplace(S,+k),parf:k=>{if(J.perfectionne(S,k))dit(PARF[k][0]+' : niveau '+parf(S,k))},
  case:(k,e)=>{const i=+e.dataset.i;if(mode&&eligible(mode.b,i)){if(mode.de!=null)J.deplace(S,mode.de,i);mode=null}sel=i;tab='lieu';$('panneau').scrollTop=0},onglet:k=>{tab=k;mode=null;$('panneau').scrollTop=0},
