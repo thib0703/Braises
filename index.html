@@ -49,7 +49,7 @@ i.p{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5
 #panneau{overflow-y:auto;padding:12px 16px 28px;display:grid;gap:10px;align-content:start}
 .envie{font-size:15px;color:var(--dou)}.envie b{color:var(--ink)}
 .k{background:var(--pan);border:2px solid var(--bord);border-radius:16px;padding:12px;display:grid;gap:8px}.l{display:flex;gap:8px;align-items:center;justify-content:space-between}.w{display:flex;flex-wrap:wrap;gap:8px}
-.w button{padding:6px 12px 8px}.niv{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.niv i{height:8px;border-radius:3px;background:var(--car)}.niv .bl{opacity:.35}.niv .f{background:var(--ok)}.nom{border:0;background:none;box-shadow:none;padding-left:0;text-align:left;flex:1}.cout{font-size:14px;display:flex;flex-wrap:wrap;gap:2px 12px}.non{color:#b02f12}.oui{color:var(--ok)}
+.w button{padding:6px 12px 8px}.ages{min-height:58px;align-items:center;flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}.ages button{flex:none;white-space:nowrap}.niv{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.niv i{height:8px;border-radius:3px;background:var(--car)}.niv .bl{opacity:.35}.niv .f{background:var(--ok)}.nom{border:0;background:none;box-shadow:none;padding-left:0;text-align:left;flex:1}.cout{font-size:14px;display:flex;flex-wrap:wrap;gap:2px 12px}.non{color:#b02f12}.oui{color:var(--ok)}
 .on{outline:3px solid var(--feu);outline-offset:-3px;background:#ffe9bd}.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 #mot{position:fixed;left:16px;right:16px;top:76px;display:grid;gap:6px;justify-items:center;pointer-events:none}
 #mot div{background:var(--creme);border:2px solid var(--bord);box-shadow:0 3px #0003;font-weight:700;padding:7px 14px;border-radius:14px;max-width:480px}
@@ -74,7 +74,7 @@ dialog{background:var(--pan);color:var(--ink);border:5px solid #b06c3d;border-ra
  Object.defineProperty(d,'open',{get:function(){return d.hasAttribute('open')}});
  d.showModal=function(){d.setAttribute('open','')};d.close=function(){d.removeAttribute('open');setTimeout(function(){d.dispatchEvent(new Event('close'))},0)}})();
 </script>
-<script src="jeu.js?v=12"></script>
+<script src="jeu.js?v=13"></script>
 <script>
 var _a, _b, _c, _d, _e, _f, _g, _h;
 {
@@ -82,7 +82,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     const F = {};
     for (const t of S.tuiles) {
       const v = vitesse(S, t);
-      if (!v || (t.q || 0) >= capBat(t) - 0.01) continue;
+      if (!v || (t.q || 0) >= capBat(t, S) - 0.01) continue;
       const p = t.b === "atelier" ? t.r : BAT[t.b].p;
       F[p] = (F[p] || 0) + v;
       if (t.b === "atelier") for (const k in REC[t.r].i) F[k] = (F[k] || 0) - v * REC[t.r].i[k];
@@ -188,9 +188,9 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     const g = [];
     if (v2) g.push(`production ${parMin(v)} → <b class="oui">${parMin(v2)}</b>`);
     if (p2 > postes(t)) g.push("1 poste de plus");
-    if (capBat(t)) {
+    if (capBat(t, S)) {
       t.l++;
-      const c2 = capBat(t);
+      const c2 = capBat(t, S);
       t.l--;
       g.push(`réserve <b class="oui">${c2}</b>`);
     }
@@ -217,13 +217,13 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
       if (n >= HMAX) h2 += '<div class="k"><h3 class="oui">Niveau maximum atteint</h3><p>Le Palais des Braises domine toute la vallée. Tu peux continuer à embellir ta colonie autant que tu veux.</p></div>';
       else {
         const c2 = coutFoyer(S), ok = pretFoyer(S), [N, L] = REQF[n], plus = Object.keys(LIMITE).map((b) => [b, LIMITE[b][n + 1] - LIMITE[b][n], !LIMITE[b][n]]).filter((x) => x[1] > 0), tech = n >= 3 && !S.tech.foyer;
-        h2 += `<div class="k"><div class="l"><h3>Niveau ${n + 2} : ${HDV[n + 1]}</h3><small>${S.don ? part(c2, S.don) + " % versé" : ""}</small></div><div class="ti">${vign(imgHdv(n + 1), 110)}<div><p>Bâtiments jusqu’au <b class="oui">niveau ${[2, 3, 5, 6, 7, 8, 10][n + 1]}</b></p>${n === 3 ? '<p class="oui">Ouvre la vallée suivante</p>' : ""}</div></div><p><b>Nouveaux bâtiments autorisés</b></p><div class="plus">${plus.map(([b, q, neuf2]) => `<span>${vign(b, 34)}+${q} ${BAT[b].n.toLowerCase()}${neuf2 ? ' <b class="oui">nouveau</b>' : ""}</span>`).join("")}</div><p class="${combien(S, L) >= N ? "oui" : "non"}">Condition : ${Math.min(combien(S, L), N)}/${N} bâtiments au niveau ${L}</p>${n >= 3 ? `<p class="${tech ? "non" : "oui"}">Technologie Architecture ${tech ? "requise" : "acquise"}</p>` : ""}${ok ? verser(c2, S.don) + bt(peut(S, manque(c2, S.don || {})) ? "Améliorer l’hôtel de ville" : "Verser ce que j’ai", "chantier", true, "go") : prix(c2)}</div>`;
+        h2 += `<div class="k"><div class="l"><h3>Niveau ${n + 2} : ${HDV[n + 1]}</h3><small>${S.don ? part(c2, S.don) + " % versé" : ""}</small></div><div class="ti">${vign(imgHdv(n + 1), 110)}<div><p>Bâtiments jusqu’au <b class="oui">niveau ${[2, 3, 5, 6, 7, 8, 10][n + 1]}</b></p>${n === 3 ? '<p class="oui">Ouvre la vallée suivante</p>' : ""}</div></div>${((l) => l.length ? `<p><b>${l.length} nouvelles technologies</b> <small>${l.slice(0, 4).map((k) => TECH[k].n).join(", ")}${l.length > 4 ? "…" : ""}</small></p>` : "")(Object.keys(TECH).filter((k) => techVisible(S, k) && TECH[k].h === n + 1))}<p><b>Nouveaux bâtiments autorisés</b></p><div class="plus">${plus.map(([b, q, neuf2]) => `<span>${vign(b, 34)}+${q} ${BAT[b].n.toLowerCase()}${neuf2 ? ' <b class="oui">nouveau</b>' : ""}</span>`).join("")}</div><p class="${combien(S, L) >= N ? "oui" : "non"}">Condition : ${Math.min(combien(S, L), N)}/${N} bâtiments au niveau ${L}</p>${n >= 3 ? `<p class="${tech ? "non" : "oui"}">Technologie Architecture ${tech ? "requise" : "acquise"}</p>` : ""}${ok ? verser(c2, S.don) + bt(peut(S, manque(c2, S.don || {})) ? "Améliorer l’hôtel de ville" : "Verser ce que j’ai", "chantier", true, "go") : prix(c2)}</div>`;
       }
       return h2 + chantiers() + '<h2>Construire</h2><div class="g">' + tri(Object.keys(BAT)).map((b) => fiche(b)).join("") + "</div>";
     }
     if (!t.b) {
       const o = Object.keys(BAT).filter((b) => BAT[b].sur === c.t), r = { foret: "bois", plaine: "vivres", colline: "pierre" }[c.t];
-      let h2 = `<div class="l"><div class="ti">${vign("t-" + c.t)}<h2>${TER[c.t]}</h2></div>${r ? bt("Ramasser +2 " + RES[r].toLowerCase(), "ramasse", a(S, r) < cap(S)) : ""}</div>`;
+      let h2 = `<div class="l"><div class="ti">${vign("t-" + c.t)}<h2>${TER[c.t]}</h2></div>${r ? bt("Ramasser +" + (2 + X(S, "main")) + " " + RES[r].toLowerCase(), "ramasse", a(S, r) < cap(S)) : ""}</div>`;
       if (c.t === "foret" && vivante(S)) {
         const q = arbre(S, sel);
         h2 += `<div class="k"><div class="l"><h3>${S.plants[sel] ? "Jeunes arbres" : q < 1 ? "Forêt en repousse" : "Forêt entière"}</h3><span>${Math.floor(q * 100)} %</span></div><div class="jauge"><i style="background:#4e9a37;width:${(q * 100).toFixed(0)}%"></i></div><p class="d">${q < 1 ? `Entière dans environ ${duree((1 - q) / repousse(S, sel))}${S.plants[sel] ? ", grâce à tes plants" : ""}.` : "Les scieries voisines y coupent leur bois."}${S.plants[sel] ? " <b>Les jeunes arbres sont protégés</b> : aucune scierie n’y touche d’ici là." : q < MUR ? ` Une scierie peut s’y installer à partir de ${MUR * 100} %.` : ""}</p></div>`;
@@ -248,9 +248,9 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     if (PRES[t.b]) h += `<p>Voisinage : <b class="${bonus(S, sel, t.b, t) > 0 ? "oui" : bonus(S, sel, t.b, t) < 0 ? "non" : ""}">${sg(bonus(S, sel, t.b, t))} %</b> ${Object.entries(gr).map(([k, [n, x]]) => `<small>${nomDe(k)}${n > 1 ? " × " + n : ""} +${x} %</small>`).join(", ")}${facteur(S, t) > 1 && vs.length ? ` <small>(× ${facteur(S, t).toFixed(1).replace(".", ",")})</small>` : ""}</p>`;
     if (totGene(S, sel, t.b)) h += `<p class="non">Gêné par : ${genes(S, sel, t.b).map((x) => nomDe(x.k) + (t.b === "cabane" ? " −1 place" : ` −${x.n} %`)).join(", ")}</p>`;
     h += (B.mer ? "" : synergie(t.b)) + quartiers(S).filter((q) => qCases[q].includes(sel)).map((q) => `<p class="oui">${QUART[q].n} : ${QUART[q].d}</p>`).join("") + "</div>";
-    if (capBat(t) && pr) {
-      const q = Math.min(t.q || 0, capBat(t)), pl = q >= capBat(t) - 0.01;
-      h += `<div class="k"><div class="l"><h3>${pas1(pr)}Réserve</h3><span>${f(q)} / ${capBat(t)}</span></div><div class="jauge"><i class="${pl ? "max" : ""}" style="width:${(q / capBat(t) * 100).toFixed(1)}%"></i></div>${pl ? '<p class="non">Réserve pleine : le bâtiment est à l’arrêt.</p>' : ""}${bt("Récolter", "recolte", q >= 1, "go")}</div>`;
+    if (capBat(t, S) && pr) {
+      const q = Math.min(t.q || 0, capBat(t, S)), pl = q >= capBat(t, S) - 0.01;
+      h += `<div class="k"><div class="l"><h3>${pas1(pr)}Réserve</h3><span>${f(q)} / ${capBat(t, S)}</span></div><div class="jauge"><i class="${pl ? "max" : ""}" style="width:${(q / capBat(t, S) * 100).toFixed(1)}%"></i></div>${pl ? '<p class="non">Réserve pleine : le bâtiment est à l’arrêt.</p>' : ""}${bt("Récolter", "recolte", q >= 1, "go")}</div>`;
     }
     if (t.b === "scierie" && vivante(S)) {
       const L = coupe(S, sel), d = debout(S, sel);
@@ -277,10 +277,26 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     if (inc.length) h += `<h2>À découvrir (${inc.length})</h2><div class="k">${inc.map((r) => `<p>« ${REC[r].h} »</p>`).join("")}</div>`;
     return h;
   }, savoir2 = function() {
-    return `<div class="l"><h2>${pas1("savoir")}${f(S.savoir)} savoir</h2><small>max. ${capSavoir(S)}, ${parMin(0.03 * multSavoir(S) + S.tuiles.reduce((n, t) => n + (t.b === "ecole" ? vitesse(S, t) : 0), 0))}</small></div>` + AGES.map((n, i) => `<h2>${n}</h2><div class="g">${Object.entries(TECH).filter(([k, T]) => T.a === i && techVisible(S, k)).map(([k, T]) => {
-      const m = T.r.filter((r) => !S.tech[r]);
-      return `<div class="k"><div class="l"><h3>${T.n}${T.v ? ' <small class="oui">vallée ' + (T.v + 1) + "</small>" : ""}</h3><small class="${S.tech[k] ? "oui" : ""}">${S.tech[k] ? "Acquise" : pas1("savoir") + coutTech(S, k)}</small></div><p class="d">${T.d}</p>${S.tech[k] ? "" : m.length ? `<small>Il faut d’abord : ${m.map((r) => TECH[r].n).join(", ")}</small>` : prix(objTech(S, k)) + bt("Rechercher", "cherche", techPrete(S, k), "go", `data-k="${k}"`)}</div>`;
-    }).join("")}</div>`).join("");
+    const V = Object.keys(TECH).filter((k) => techVisible(S, k)), de = (i2) => V.filter((k) => TECH[k].a === i2), nA = (l) => l.filter((k) => S.tech[k]).length;
+    let i = ageVu;
+    if (i == null) {
+      i = AGES.findIndex((n, i2) => de(i2).some(ouvrable));
+      if (i < 0) i = Math.max(0, AGES.findIndex((n, i2) => nA(de(i2)) < de(i2).length));
+    }
+    const L = de(i), o = L.filter(ouvrable).sort((x, y) => techPrete(S, y) - techPrete(S, x) || TECH[x].s - TECH[y].s), bl = L.filter((k) => !S.tech[k] && !ouvrable(k)).sort((x, y) => (TECH[x].h || 0) - (TECH[y].h || 0) || TECH[x].s - TECH[y].s), ac = L.filter((k) => S.tech[k]);
+    const nom = (k) => `<h3>${TECH[k].n}${TECH[k].v ? ' <small class="oui">vallée ' + (TECH[k].v + 1) + "</small>" : ""}</h3>`, px = (k) => `<small>${pas1("savoir")}${nb(coutTech(S, k))}</small>`;
+    return `<div class="l"><h2>${pas1("savoir")}${nb(S.savoir)} savoir</h2><small>max. ${nb(capSavoir(S))}, ${parMin(0.03 * multSavoir(S) + S.tuiles.reduce((n, t) => n + (t.b === "ecole" ? vitesse(S, t) : 0), 0))}<br>${nA(V)} technologies sur ${V.length}</small></div>
+ <div class="w ages">${AGES.map((n, j) => {
+      const l = de(j);
+      return `<button data-a="age" data-k="${j}" class="${j === i ? "on" : ""}">${n} <small>${nA(l)}/${l.length}${j !== i && l.some((k) => techPrete(S, k)) ? " ●" : ""}</small></button>`;
+    }).join("")}</div>
+ ${o.length ? `<h2>À rechercher</h2><div class="g">${o.map((k) => `<div class="k"><div class="l">${nom(k)}${px(k)}</div><p class="d">${TECH[k].d}</p>${coutTech(S, k) > capSavoir(S) ? '<small class="non">Ta réserve de savoir est trop petite : agrandis tes entrepôts et tes écoles.</small>' : ""}${prix(objTech(S, k))}${bt("Rechercher", "cherche", techPrete(S, k), "go", `data-k="${k}"`)}</div>`).join("")}</div>` : ""}
+ ${S.tech.encyclopedie && i === AGES.length - 1 ? `<h2>Grandes études</h2><p class="d">Sans fin. Chaque niveau s’ajoute aux précédents.</p><div class="g">${Object.keys(ETUDES).map((k) => {
+      const E = ETUDES[k], c = coutEtude(S, k);
+      return `<div class="k"><div class="l"><h3>${E.n}</h3><small>niveau ${S.etudes[k] || 0}, ${pas1("savoir")}${nb(c.s)}</small></div><p class="d">${E.d}</p>${prix(c.o)}${bt("Étudier", "etudie", S.savoir >= c.s && peut(S, c.o), "go", `data-k="${k}"`)}</div>`;
+    }).join("")}</div>` : ""}
+ ${bl.length ? `<h2>Plus tard</h2><div class="k">${bl.map((k) => `<div><div class="l">${nom(k)}${px(k)}</div><p class="d">${TECH[k].d}</p><small>Il faut : ${[hdvOk(S, k) ? "" : "hôtel de ville niveau " + (TECH[k].h + 1), ...TECH[k].r.filter((r) => !S.tech[r]).map((r) => TECH[r].n)].filter(Boolean).join(", ")}</small></div>`).join("")}</div>` : ""}
+ ${ac.length ? `<h2>Acquises (${ac.length})</h2><div class="k">${ac.map((k) => `<p><b class="oui">${TECH[k].n}</b> <small>${TECH[k].d}</small></p>`).join("")}</div>` : ""}`;
   }, caravanes2 = function() {
     const V = Object.keys(S.autres).map(Number);
     if (!V.length) return "";
@@ -288,7 +304,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     const now = Date.now(), lib = caravaneLibre(S, now), ks = Object.keys(RES).filter((k) => a(S, k) >= 1);
     if (!ks.includes(convoi.k)) convoi.k = ks[0] || "bois";
     const att = S.convois || [];
-    return `<div class="k"><h3>${pas1("charrette")}Caravanes</h3><p class="d">Envoie des ressources à une autre vallée. Le voyage dure 20 minutes et une seule caravane part à la fois. Les marchés agrandissent le chargement.</p>${att.map((c) => `<p>${pas1(c.k)}+${c.q} ${RES[c.k].toLowerCase()} arrive de la ${VALLEES[c.de][0]} dans ${Math.max(1, Math.ceil((c.fin - now) / 6e4))} min</p>`).join("")}${lib ? `<div class="w"><label>Envoyer <select id="ck">${ks.map((k) => `<option value="${k}"${k === convoi.k ? " selected" : ""}>${RES[k]}</option>`).join("")}</select></label><label>vers <select id="cv">${V.map((v) => `<option value="${v}"${v === convoi.v ? " selected" : ""}>${VALLEES[v][0]}</option>`).join("")}</select></label></div>${bt(`Envoyer ${Math.min(charge(S), f(a(S, convoi.k)))} ${RES[convoi.k].toLowerCase()}`, "caravane", a(S, convoi.k) >= 1, "go")}` : `<p>Ta caravane est en route, elle sera de retour dans ${Math.max(1, Math.ceil((S.caravane - now) / 6e4))} min.</p>`}</div>`;
+    return `<div class="k"><h3>${pas1("charrette")}Caravanes</h3><p class="d">Envoie des ressources à une autre vallée. Le voyage dure ${Math.round(trajet(S) / 6e4)} minutes et une seule caravane part à la fois. Les marchés agrandissent le chargement.</p>${att.map((c) => `<p>${pas1(c.k)}+${c.q} ${RES[c.k].toLowerCase()} arrive de la ${VALLEES[c.de][0]} dans ${Math.max(1, Math.ceil((c.fin - now) / 6e4))} min</p>`).join("")}${lib ? `<div class="w"><label>Envoyer <select id="ck">${ks.map((k) => `<option value="${k}"${k === convoi.k ? " selected" : ""}>${RES[k]}</option>`).join("")}</select></label><label>vers <select id="cv">${V.map((v) => `<option value="${v}"${v === convoi.v ? " selected" : ""}>${VALLEES[v][0]}</option>`).join("")}</select></label></div>${bt(`Envoyer ${Math.min(charge(S), f(a(S, convoi.k)))} ${RES[convoi.k].toLowerCase()}`, "caravane", a(S, convoi.k) >= 1, "go")}` : `<p>Ta caravane est en route, elle sera de retour dans ${Math.max(1, Math.ceil((S.caravane - now) / 6e4))} min.</p>`}</div>`;
   }, grandeCmd2 = function() {
     var _a2, _b2;
     const g = S.spe;
@@ -310,6 +326,10 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     let h = `<div class="k"><div class="l"><h2>${pas1("colon")}${S.pop} colons</h2><span>${libres(S)} sans poste, ${pl} places</span></div>${S.pop >= pl ? '<p class="d">Tout est plein. Construis ou améliore une cabane.</p>' : prix(c) + `<div class="w">${bt("Accueillir un colon", "colon", peut(S, c), "go")}${S.pop >= 8 ? bt("Autant que possible", "colons", peut(S, c)) : ""}</div>`}${libres(S) && S.tuiles.some((t) => t.b && t.w < postes(t)) ? bt("Placer les colons sans poste", "repartir") : ""}</div>
  <div class="k"><h3>${pas1("s" + sa)}${SAISONS[sa][0]}</h3><p>${SAISONS[sa][1]}</p><small>Puis ${SAISONS[(sa + 1) % 4][0].toLowerCase()} : ${SAISONS[(sa + 1) % 4][1]}. Aucune saison ne pénalise.</small></div>
  ${vivante(S) ? nature2() : ""}<div class="k"><h3>Vocation</h3>${S.tech.conseil ? `<div class="w">${Object.entries(VOC).map(([k, v]) => bt(v[0] + " <small>" + v[1] + "</small>", "voc", true, S.voc === k ? "on" : "", `data-k="${k}"`)).join("")}</div>` : '<p class="d">Se choisit avec la technologie Conseil du village.</p>'}</div>`;
+    {
+      const n = placesDecrets(S), A2 = (S.decrets || []).slice(0, n);
+      h += `<div class="k"><div class="l"><h3>Décrets</h3>${n ? `<small>${A2.length} sur ${n}</small>` : ""}</div>${n ? `<p class="d">Modifiables quand tu veux, gratuitement. L’hôtel de ville en autorise 1 au niveau 4, 2 au niveau 6 et 3 au niveau 7.</p><div class="w">${Object.keys(DECRETS).filter((k) => !(DECRETS[k].v > S.vallee)).map((k) => bt(DECRETS[k].n + "<br><small>" + DECRETS[k].d + "</small>", "decrete", true, A2.includes(k) ? "on" : "", `data-k="${k}"`)).join("")}</div>` : '<p class="d">S’ouvrent avec la technologie Administration.</p>'}</div>`;
+    }
     h += `<div class="k"><h3>Quartiers</h3>${S.tech.urbanisme ? `<p class="d">Trois bâtiments qui se touchent tous. Chaque quartier compte une fois, et un bâtiment peut servir à plusieurs.</p>${Object.entries(QUART).map(([k, q]) => `<div><b class="${aQ(S, k) ? "oui" : ""}">${q.n}</b> ${aQ(S, k) ? '<small class="oui">actif</small>' : ""}<br><small>${q.b.map((b) => BAT[b].n).join(" + ")} : ${q.d}</small></div>`).join("")}` : '<p class="d">Se révèlent avec la technologie Urbanisme.</p>'}</div>`;
     if (S.tech.comptoir) h += `<div class="k"><h3>${pas1("troc")}Comptoir</h3><div class="w"><label>Donner 15 <select id="tx">${opt(troc[0], vus)}</select></label><label>Recevoir 5 <select id="ty">${opt(troc[1], vus)}</select></label></div>${bt("Troquer", "troc", troc[0] !== troc[1] && a(S, troc[0]) >= 15, "go")}</div>`;
     h += `<div class="k"><h3>Flux par minute, stockage ${cap(S)}</h3><div class="g" style="gap:4px 24px">${vus.map((k) => `<div class="l"><span>${pas1(k)}${RES[k]}</span><span>${f(a(S, k))} <small class="${(F[k] || 0) < 0 ? "non" : F[k] ? "oui" : ""}">${F[k] ? (F[k] > 0 ? "+" : "−") + parMin(Math.abs(F[k])) : "stable"}</small></span></div>`).join("")}</div></div>`;
@@ -497,7 +517,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
   var flux = flux2, cadre = cadre2, zoome = zoome2, carte = carte2, gain = gain2, evolution = evolution2, lieu = lieu3, lieu2 = lieu22, recettes = recettes2, savoir = savoir2, caravanes = caravanes2, grandeCmd = grandeCmd2, commandes = commandes2, nature = nature2, colonie = colonie2, rendu = rendu2, notifier = notifier2, coach = coach2, envol = envol2, reprend = reprend2, debut = debut2;
   const $ = (i) => document.getElementById(i);
   const EXT = window.VIEUX ? "png" : "webp";
-  const COUL = { bois: "#b9814f", vivres: "#e5566d", pierre: "#a9a9b8", fibre: "#8fb4f0", argile: "#d08a68", minerai: "#4fb8a0", planche: "#e0b070", outil: "#c9c2a0", corde: "#e8dba8", panier: "#c99a50", charbon: "#77707f", brique: "#d8553a", poterie: "#e39a72", bloc: "#cfd0dc", ragout: "#f0a040", toile: "#eee6f5", meuble: "#a5683c", lingot: "#f08a5a", cuivre: "#ffab7d", lanterne: "#ffe08a", charrette: "#c08bd8", verre: "#a8e6ee", livre: "#7b8fe0", engrenage: "#d9a441", mecanisme: "#b3c36a", vitrail: "#ff7fb0", chaudiere: "#9c6f5a", automate: "#6fd0d0", savoir: "#c9a3ff" };
+  const COUL = { bois: "#b9814f", vivres: "#e5566d", pierre: "#a9a9b8", fibre: "#8fb4f0", argile: "#d08a68", minerai: "#4fb8a0", planche: "#e0b070", outil: "#c9c2a0", corde: "#e8dba8", panier: "#c99a50", charbon: "#77707f", brique: "#d8553a", poterie: "#e39a72", bloc: "#cfd0dc", ragout: "#f0a040", toile: "#eee6f5", meuble: "#a5683c", lingot: "#f08a5a", cuivre: "#ffab7d", lanterne: "#ffe08a", charrette: "#c08bd8", verre: "#a8e6ee", livre: "#7b8fe0", engrenage: "#d9a441", mecanisme: "#b3c36a", vitrail: "#ff7fb0", chaudiere: "#9c6f5a", automate: "#6fd0d0", savoir: "#c9a3ff", acier: "#8fa3b5", poutre: "#7d8b99", papier: "#f3e6c4", encre: "#3b4a78", gazette: "#e8dcc0", porcelaine: "#7fb2dd", ampoule: "#ffd34f", moteur: "#8c8f98", montre: "#e0b040", tableau: "#c98a4a", fusee: "#e0503a", festin: "#c8503a" };
   const FOND = { camp: "#d39a63", foret: "#6f9a52", plaine: "#b3bf66", colline: "#b9ada2", argile: "#e3ba93", montagne: "#8792a6", eau: "#4f9fce" };
   const P = (d, c) => `<path d="${d}" fill="${c}"/>`, R = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, O = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
   const IMG = { "hdv-3": [45.9, 53], "hdv-2": [48, 45], "hdv-1": [45.2, 42], "hdv-6": [51.3, 70], "hdv-5": [47.6, 60], "hdv-4": [43.9, 56], "jardin-3": [39.2, 47], "forge-3": [49.5, 47], "marche-3": [51, 36.1], "forge-2": [51, 46.5], "jardin-2": [45, 47], "marche-2": [51, 33.4], "ecole-3": [37.4, 47], "glaisiere-3": [45.2, 47], "entrepot-3": [44.3, 47], "moulin-3": [41.4, 52], "mine-3": [38, 47], "quai-3": [38.8, 47], "ecole-2": [38.8, 47], "glaisiere-2": [51, 46.5], "entrepot-2": [51, 47], "moulin-2": [41.4, 52], "mine-2": [43.1, 47], "quai-2": [43.7, 47], "carriere-3": [45.2, 47], "potager-3": [39.2, 47], "scierie-3": [47.6, 47], "atelier-3": [49.7, 47], "cabane-3": [46.2, 47], "liniere-3": [46, 47], "carriere-2": [47.8, 47], "potager-2": [41.1, 47], "scierie-2": [49.7, 47], "atelier-2": [49.5, 47], "cabane-2": [47.6, 47], "liniere-2": [47.8, 47], "t-foret": [34.5, 40], "t-plaine": [24.3, 24], "t-colline": [33.4, 30], "t-argile": [31, 28], "t-montagne": [43.5, 42], "t-eau": [25.9, 30], "t-camp": [50, 37.3], "t-foyer": [41.9, 54], scierie: [46.3, 42], potager: [40.7, 42], carriere: [48, 42], cabane: [47.2, 42], liniere: [47.5, 42], atelier: [42.8, 42], entrepot: [48, 42], ecole: [35.1, 42], glaisiere: [48, 40.7], mine: [42, 42], quai: [45, 42], moulin: [37.7, 49], jardin: [43.2, 42], marche: [43.5, 42], forge: [39.8, 42], observatoire: [40.1, 49], phare: [28.2, 49], horloge: [29.9, 49] };
@@ -510,14 +530,30 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
   }
   const decor = (t, i, m = 1) => `<g transform="translate(${[0, -2, 2][i % 3]} ${(t === "plaine" || t === "eau" ? [-3, -8, -5][i % 3] : -1) + (1 - m) * 8}) scale(${(i % 2 ? -1 : 1) * (0.35 + 0.65 * m)} ${0.35 + 0.65 * m})">${sprite("t-" + t)}</g>`, imgHdv = (n) => n ? "hdv-" + n : "t-camp";
   const sprite = (b) => `<image href="img/${b}.${EXT}" x="${-IMG[b][0] / 2}" y="${16 - IMG[b][1]}" width="${IMG[b][0]}" height="${IMG[b][1]}"/>`, vign = (b, t = 64) => `<img class="vg" src="img/${b}.${EXT}" alt="" width="${t}" height="${t}" decoding="sync">`;
-  let S, sel = 0, tab = "lieu", mode = null, cam = { x: 0, y: 0, k: 1 }, choix = [], troc = ["bois", "pierre"], doigt = false, pret = false;
+  let S, ageVu = null, sel = 0, tab = "lieu", mode = null, cam = { x: 0, y: 0, k: 1 }, choix = [], troc = ["bois", "pierre"], doigt = false, pret = false;
   const esc = (x) => String(x).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const PLANCHES = [["res1", 4, ["bois", "vivres", "pierre", "fibre", "argile", "minerai", "planche", "outil", "corde", "panier", "charbon", "brique", "poterie", "bloc", "ragout", "toile"]], ["res2", 3, ["meuble", "lingot", "cuivre", "lanterne", "charrette", "verre", "livre", "engrenage", "mecanisme", "vitrail", "chaudiere", "automate"]], ["res3", 3, ["savoir", "renom", "colon", "troc", "s0", "s1", "s2", "s3", "lieu", "recettes", "commandes", "colonie"]]], ICO = {};
   for (const [f2, l, ks] of PLANCHES) {
     new Image().src = `img/${f2}.${EXT}`;
     ks.forEach((k, i) => ICO[k] = `background:url(img/${f2}.${EXT}) ${i % 4 * 100 / 3}% ${Math.floor(i / 4) * 100 / (l - 1)}%/400% ${l * 100}%`);
   }
+  const TR = 'stroke="#54281a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"', DESSIN = {
+    acier: `<path d="M10 58l12-22h44l12 22v12H10z" fill="#8fa3b5" ${TR}/><path d="M22 36h44l12 22H10z" fill="#c3d2de" ${TR}/><path d="M30 46h22" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+    poutre: `<g transform="rotate(-24 44 44)"><path d="M6 26h76v12H52v12h30v12H6V50h30V38H6z" fill="#8fa3b5" ${TR}/><path d="M12 31h62" stroke="#dce7ef" stroke-width="4"/></g>`,
+    papier: `<path d="M20 14h36l14 14v46H20z" fill="#fff4d6" ${TR}/><path d="M56 14v14h14" fill="#e6cf9c" ${TR}/><path d="M30 42h28M30 52h28M30 62h18" stroke="#c9a66e" stroke-width="4" stroke-linecap="round"/>`,
+    encre: `<path d="M24 44h40l6 30H18z" fill="#4a63a8" ${TR}/><path d="M34 30h20v14H34z" fill="#c3d2ee" ${TR}/><path d="M50 32L74 8c4 12-6 24-20 28z" fill="#fff4dc" ${TR}/><path d="M28 54h12" stroke="#a9bdf0" stroke-width="5" stroke-linecap="round"/>`,
+    gazette: `<path d="M12 18h54v54H20c-6 0-8-4-8-8z" fill="#fff4d6" ${TR}/><path d="M66 32h10v32c0 5-3 8-8 8" fill="#e6cf9c" ${TR}/><path d="M22 28h34" stroke="#54281a" stroke-width="6"/><path d="M22 40h14v14H22z" fill="#cc8a54"/><path d="M42 42h14M42 52h14M22 63h34" stroke="#b08a5a" stroke-width="4"/>`,
+    porcelaine: `<path d="M32 12h24v10c0 8 16 12 16 32 0 14-10 22-28 22S16 68 16 54c0-20 16-24 16-32z" fill="#f7fbff" ${TR}/><path d="M20 50q12-9 24 0t24 0M24 62q10-7 20 0t20 0" stroke="#3f7fc4" stroke-width="5" fill="none"/><path d="M34 22h20" stroke="#3f7fc4" stroke-width="5"/>`,
+    ampoule: `<circle cx="44" cy="36" r="25" fill="#ffe27a" ${TR}/><path d="M34 40l5-8 5 8 5-8 5 8" stroke="#cc6a24" stroke-width="4" fill="none"/><path d="M34 60h20v10l-6 8h-8l-6-8z" fill="#b87a4a" ${TR}/><path d="M28 30q3-9 11-11" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    moteur: `<path d="M16 34h48v36H16z" fill="#8c98a5" ${TR}/><path d="M24 18h12v16H24zM44 18h12v16H44z" fill="#c78a52" ${TR}/><circle cx="40" cy="52" r="11" fill="#f0b850" ${TR}/><path d="M64 44h14v16H64z" fill="#c3d2de" ${TR}/>`,
+    montre: `<path d="M38 8h12v10H38z" fill="#d99a30" ${TR}/><circle cx="44" cy="48" r="29" fill="#f0b850" ${TR}/><circle cx="44" cy="48" r="19" fill="#fffaf0" stroke="#a5642f" stroke-width="3"/><path d="M44 36v12l8 6" stroke="#54281a" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    tableau: `<path d="M10 16h68v54H10z" fill="#c98a4a" ${TR}/><path d="M19 25h50v36H19z" fill="#9fd4ee"/><path d="M19 61V50l14-13 12 12 8-7 16 12v7z" fill="#6fa04e"/><circle cx="58" cy="34" r="6" fill="#ffd34f"/>`,
+    fusee: `<path d="M34 34l10-18 10 18z" fill="#ffd34f" ${TR}/><path d="M34 34h20v30H34z" fill="#e0503a" ${TR}/><path d="M34 46h20" stroke="#fff4dc" stroke-width="6"/><path d="M44 64v16" ${TR}/><path d="M16 20l6 6M14 40h8M72 20l-6 6M74 40h-8" stroke="#f08a2a" stroke-width="5" stroke-linecap="round"/>`,
+    festin: `<path d="M10 62h68c-4 9-10 12-18 12H28c-8 0-14-3-18-12z" fill="#c3d2de" ${TR}/><path d="M18 60c0-18 12-28 26-28s26 10 26 28z" fill="#d9813f" ${TR}/><path d="M30 46q6-7 14-7" stroke="#ffd9a0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34 22q-4-5 0-10M50 22q-4-5 0-10" stroke="#a5642f" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  };
+  for (const k in DESSIN) ICO[k] = `background:center/contain no-repeat url(data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88">' + DESSIN[k] + "</svg>").replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29")})`;
   const ICOS = (k, x, y, t) => {
+    if (DESSIN[k]) return `<svg x="${x}" y="${y}" width="${t}" height="${t}" viewBox="0 0 88 88">${DESSIN[k]}</svg>`;
     const p = PLANCHES.find((p2) => p2[2].includes(k)), i = p[2].indexOf(k);
     return `<svg x="${x}" y="${y}" width="${t}" height="${t}" viewBox="${i % 4 * 88} ${Math.floor(i / 4) * 88} 88 88"><image href="img/${p[0]}.${EXT}" width="352" height="${p[1] * 88}"/></svg>`;
   };
@@ -568,7 +604,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     return { x: (x - m.e) / m.a, y: (y - m.f) / m.d };
   };
   const bulle = (t) => {
-    const c = capBat(t), q = t.q || 0;
+    const c = capBat(t, S), q = t.q || 0;
     if (!c || !produit(t) || q < 1) return 0;
     return q >= c - 0.01 ? 2 : q >= (S.guide < GUIDE.length ? 3 : Math.max(3, c * 0.25)) ? 1 : 0;
   };
@@ -579,7 +615,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     if (t.b === "atelier" && !t.r) return "Choisis la recette que cet atelier doit fabriquer.";
     if (!t.w && !S.tech.automates) return libres(S) ? "Personne ne travaille ici. Ajoute un colon avec +." : "Personne ne travaille ici. Accueille un colon, ou retires-en un ailleurs avec −.";
     if (S.tech.savoirfaire && t.l >= 3 && !t.s) return "Choisis une spécialisation : rendement ou rayonnement.";
-    if (t.b === "atelier" && !((t.q || 0) >= capBat(t) - 0.01) && Object.keys(REC[t.r].i).some((k) => a(S, k) <= cap(S) * RESERVE + 0.01)) return `L’atelier manque de ${RES[Object.keys(REC[t.r].i).find((k) => a(S, k) <= cap(S) * RESERVE + 0.01)].toLowerCase()} pour travailler.`;
+    if (t.b === "atelier" && !((t.q || 0) >= capBat(t, S) - 0.01) && Object.keys(REC[t.r].i).some((k) => a(S, k) <= cap(S) * RESERVE + 0.01)) return `L’atelier manque de ${RES[Object.keys(REC[t.r].i).find((k) => a(S, k) <= cap(S) * RESERVE + 0.01)].toLowerCase()} pour travailler.`;
     return "";
   };
   const total = (c) => Object.values(c).reduce((a2, b) => a2 + b, 0), part = (c, don) => don ? Math.floor(100 * Object.keys(c).reduce((n, k) => n + Math.min(1, (don[k] || 0) / c[k]), 0) / Object.keys(c).length) : 0;
@@ -612,6 +648,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     return L.length ? `<div class="k"><h2>Améliorations</h2><p class="d">Chaque niveau coûte bien plus cher que le précédent. Tu peux verser petit à petit, mais choisis bien où : tout améliorer en même temps, c’est n’avancer nulle part. Niveau maximum actuel : ${niveauMax(S)}.</p>${L.map(([t, i]) => `<div class="l"><button class="nom" data-a="voir" data-k="${i}">${BAT[t.b].n} <small>${BAT[t.b].mer ? "" : "niv. " + t.l}${t.don ? `, ${part(prixAm(S, t), t.don)} % versé` : ""}</small></button>${!BAT[t.b].mer && t.l >= niveauMax(S) ? "<small>verrouillé</small>" : montable(t) ? bt(BAT[t.b].mer ? "Achever" : "Niveau " + (t.l + 1), "amel", true, "go", `data-k="${i}"`) : bt("Voir", "voir", true, "", `data-k="${i}"`)}</div>`).join("")}</div>` : "";
   };
   const tri = (l) => [...l].sort((x, y) => (BAT[y].tech && !S.tech[BAT[y].tech] ? 0 : 1) - (BAT[x].tech && !S.tech[BAT[x].tech] ? 0 : 1));
+  const ouvrable = (k) => !S.tech[k] && techVisible(S, k) && hdvOk(S, k) && TECH[k].r.every((r) => S.tech[r]);
   const CAR = (i) => Object.entries(CARAC[i]).map(([k, n]) => `<span class="${n > 1 ? "oui" : "non"}">${k === "savoir" ? "savoir" : RES[k].toLowerCase()} ${sg(Math.round((n - 1) * 100))} %</span>`).join(", ");
   let convoi = { k: "bois", v: -1 };
   const ONG = { lieu: ["Lieu", lieu3], recettes: ["Recettes", recettes2], savoir: ["Savoir", savoir2], commandes: ["Commandes", commandes2], colonie: ["Colonie", colonie2] };
@@ -621,8 +658,14 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     var _a2;
     if (mem[id] === h) return;
     const e = document.activeElement, q = $(id).contains(e) && e.dataset.a ? `[data-a="${e.dataset.a}"]` + (e.dataset.k != null ? `[data-k="${e.dataset.k}"]` : "") + (e.dataset.n ? `[data-n="${e.dataset.n}"]` : "") : "";
+    const g0 = $(id).querySelector(".ages"), x0 = g0 && g0.scrollLeft;
     mem[id] = h;
     $(id).innerHTML = h;
+    const g1 = $(id).querySelector(".ages");
+    if (g1) {
+      const c = g1.querySelector(".on");
+      g1.scrollLeft = g0 ? x0 : c ? c.offsetLeft - 16 : 0;
+    }
     if (q) (_a2 = $(id).querySelector(q)) == null ? void 0 : _a2.focus({ preventScroll: true });
   };
   const demande = (titre, texte, oui, fn, image) => {
@@ -638,7 +681,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     d.scrollTop = 0;
   };
   const bienvenue = () => demande("Bienvenue à Braises", "Fais grandir une petite colonie, à ton rythme. On ne peut ni perdre ni reculer, et elle continue de travailler en ton absence.<br><br>Ta partie est gardée sur ce téléphone, sans compte.", "C’est parti", null, "accueil");
-  const nouveautes = () => demande("Braises évolue", "Ta colonie est intacte. Voici ce qui change :<br><br><b>La carte bouge.</b> Fais-la glisser avec un doigt, écarte deux doigts pour zoomer.<br><br><b>Le savoir se mérite.</b> Une recherche demande aussi des objets et des matières.<br><br><b>Une économie plus serrée.</b> Moins de stockage, des prix qui montent. Ce que tu as en trop reste à toi.<br><br><b>Plus de plaines</b> dans la première vallée, le défrichage dans la deuxième, une nature vivante dans la troisième.", "C’est parti", null, "accueil");
+  const nouveautes = () => demande("Braises évolue", "Ta colonie est intacte. Voici ce qui change :<br><br><b>La carte bouge.</b> Fais-la glisser avec un doigt, écarte deux doigts pour zoomer.<br><br><b>60 nouvelles technologies</b>, jusqu’au Palais des Braises, et 12 recettes à découvrir. Une recherche demande maintenant aussi des objets.<br><br><b>Une économie plus serrée.</b> Moins de stockage, des prix qui montent. Ce que tu as en trop reste à toi.<br><br><b>Plus de plaines</b> dans la première vallée, le défrichage dans la deuxième, une nature vivante dans la troisième.", "C’est parti", null, "accueil");
   const regles = () => demande("Comment jouer", [["La carte", "Fais-la glisser avec un doigt, écarte deux doigts pour zoomer. Le bouton rond la recentre."], ["Construire", "Touche une case pour voir ce qu’elle peut accueillir. Déplacer est gratuit et démonter rembourse tout, alors essaie sans crainte."], ["Récolter", "Chaque bâtiment remplit sa réserve. Touche sa bulle pour récolter. Pleine, elle devient dorée et le bâtiment s’arrête en t’attendant."], ["Voisinage", "Certains bâtiments et terrains s’entraident quand ils se touchent. D’autres se gênent, en rouge. « Comparer les cases » affiche les meilleures places."], ["Améliorer", "Une flèche verte signale un bâtiment à améliorer. Chaque niveau coûte bien plus cher : verse tes ressources en plusieurs fois si besoin. L’hôtel de ville débloque les niveaux élevés et de nouveaux bâtiments."], ["Colons", "Ils font tourner les bâtiments. Il faut des vivres pour les accueillir et des cabanes pour les loger."], ["Recettes", "Mélange deux ingrédients pour découvrir des objets. Rien n’est perdu si ça ne donne rien. L’atelier fabrique ensuite tout seul."], ["Savoir", "Il débloque les technologies, qui demandent aussi des objets et des matières. Le campement, l’école, les découvertes et les envies en rapportent."], ["Un « ? » sur une case", "Elle attend une décision de ta part. Touche-la pour savoir laquelle."], ["Il te manque quelque chose ?", "Touche la ressource soulignée en rouge : le jeu te dit où la trouver."], ["En ton absence", "Les bâtiments travaillent jusqu’à remplir leur réserve, puis t’attendent. Rien ne presse et rien ne se perd."]].map(([t, x]) => `<b>${t}${t.endsWith("?") ? "" : "."}</b> ${x}`).join("<br><br>"), "Fermer");
   const bat = (k) => `[data-a=batir][data-k=${k}]`, ong = (k) => `#onglets [data-k=${k}]`, surT = (t) => CARTE[sel].t === t && !S.tuiles[sel].b && tab === "lieu", premiere = (t) => `[data-i="${CARTE.findIndex((c, i) => c.t === t && !S.tuiles[i].b)}"]`;
   const GUIDE = [
@@ -689,6 +732,8 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     limite: [() => S.foyer < HMAX && Object.keys(BAT).filter((b) => LIMITE[b] && nombre(S, b) > 0 && complet(S, b)).length >= 4, "Tu atteins le nombre maximum de plusieurs bâtiments. Améliore l’hôtel de ville pour en construire davantage."],
     defriche: [() => S.tech.defrichage && S.vallee === 1, "Touche une forêt vide pour la défricher. Garde-en près de tes scieries : la forêt ne reviendra pas ici."],
     nature: [() => S.vallee === 2 && S.t > 60, "Ici, la nature est vivante : les scieries usent les forêts, qui repoussent avec le temps. L’équilibre se lit dans l’onglet Colonie."],
+    decrets: [() => !!placesDecrets(S), "Tu peux prendre un décret, dans l’onglet Colonie. Chacun aide d’un côté et freine un peu de l’autre."],
+    etudes: [() => S.tech.encyclopedie, "Les Grandes études sont ouvertes, à l’Âge d’or de l’onglet Savoir. Elles n’ont pas de fin."],
     merveilles: [() => S.tech.merveilles, "Trois merveilles sont à ta portée. Touche l’hôtel de ville pour voir ce qu’elles demandent."]
   };
   let astuce = "", derniere = 0, cible = "";
@@ -754,6 +799,15 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
         if (bulle(t) && recolter(i)) n++;
       });
       if (!n) dit("Stock plein : dépense ou agrandis un entrepôt", 3500);
+    },
+    age: (k) => {
+      ageVu = +k;
+    },
+    etudie: (k) => {
+      if (J.etudie(S, k)) dit(ETUDES[k].n + " : niveau " + S.etudes[k]);
+    },
+    decrete: (k) => {
+      J.decrete(S, k);
     },
     regles,
     muet: () => {
@@ -831,6 +885,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
     },
     onglet: (k) => {
       tab = k;
+      ageVu = null;
       mode = null;
       $("panneau").scrollTop = 0;
     },
@@ -916,6 +971,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h;
       mode = null;
       cam = { x: 0, y: 0, k: 1 };
       carte2.vu = 0;
+      ageVu = null;
       astuce = "";
       for (const x in avant) delete avant[x];
       $("panneau").scrollTop = 0;
