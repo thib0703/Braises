@@ -17,22 +17,22 @@ var __spreadValues = (a2, b) => {
 const RES = { bois: "Bois", vivres: "Vivres", pierre: "Pierre", fibre: "Fibre", argile: "Argile", minerai: "Minerai", planche: "Planche", outil: "Outil simple", corde: "Corde", panier: "Panier", charbon: "Charbon", brique: "Brique", poterie: "Poterie", bloc: "Bloc taillé", ragout: "Ragoût", toile: "Toile", meuble: "Meuble", lingot: "Lingot de cuivre", cuivre: "Outil en cuivre", lanterne: "Lanterne", charrette: "Charrette", verre: "Verre", livre: "Livre", engrenage: "Engrenage", mecanisme: "Mécanisme", vitrail: "Vitrail", chaudiere: "Chaudière", automate: "Automate" };
 const BRUT = ["bois", "vivres", "pierre", "fibre", "argile", "minerai"];
 const REC = {
-  planche: { i: { bois: 2 }, t: 3, h: "" },
+  planche: { i: { bois: 3 }, t: 3, h: "" },
   outil: { i: { bois: 2, pierre: 1 }, t: 5, h: "Un manche et quelque chose de dur au bout." },
-  corde: { i: { fibre: 3 }, t: 5, h: "Une seule matière, tressée avec elle-même." },
+  corde: { i: { fibre: 4 }, t: 5, h: "Une seule matière, tressée avec elle-même." },
   panier: { i: { bois: 1, fibre: 2 }, t: 5, h: "Des tiges souples autour d’une armature." },
-  toile: { i: { fibre: 4, outil: 1 }, t: 8, h: "La même plante que la corde, mais travaillée à l’outil." },
+  toile: { i: { fibre: 6, outil: 1 }, t: 8, h: "La même plante que la corde, mais travaillée à l’outil." },
   meuble: { i: { planche: 4, corde: 1 }, t: 9, h: "Du bois scié, bien ligaturé." },
-  bloc: { i: { pierre: 4, outil: 1 }, t: 8, h: "La roche se laisse faire quand on est équipé." },
-  poterie: { i: { argile: 3 }, t: 6, h: "Une terre qui se modèle toute seule." },
-  charbon: { i: { bois: 3, argile: 1 }, t: 6, h: "Du bois qui brûle lentement, étouffé sous la terre." },
-  brique: { i: { argile: 2, charbon: 1 }, t: 7, h: "De la terre et une forte chaleur." },
-  ragout: { i: { vivres: 6, poterie: 1 }, t: 8, h: "La récolte, dans un bon récipient." },
-  lingot: { i: { minerai: 3, charbon: 2 }, t: 10, h: "La montagne rencontre la braise." },
+  bloc: { i: { pierre: 6, outil: 1 }, t: 8, h: "La roche se laisse faire quand on est équipé." },
+  poterie: { i: { argile: 4 }, t: 6, h: "Une terre qui se modèle toute seule." },
+  charbon: { i: { bois: 4, argile: 1 }, t: 6, h: "Du bois qui brûle lentement, étouffé sous la terre." },
+  brique: { i: { argile: 3, charbon: 1 }, t: 7, h: "De la terre et une forte chaleur." },
+  ragout: { i: { vivres: 10, poterie: 1 }, t: 8, h: "La récolte, dans un bon récipient." },
+  lingot: { i: { minerai: 5, charbon: 2 }, t: 10, h: "La montagne rencontre la braise." },
   cuivre: { i: { lingot: 1, outil: 1 }, t: 10, h: "L’outil du début, en version métal." },
   lanterne: { i: { lingot: 1, poterie: 1 }, t: 10, h: "Du métal autour d’un petit pot : la lumière." },
   charrette: { i: { planche: 6, cuivre: 1 }, t: 14, h: "Il faut un bon outil en métal pour cintrer ces planches." },
-  verre: { i: { pierre: 2, charbon: 2 }, t: 9, h: "De la roche fondue jusqu’à devenir transparente." },
+  verre: { i: { pierre: 4, charbon: 2 }, t: 9, h: "De la roche fondue jusqu’à devenir transparente." },
   livre: { i: { toile: 1, planche: 2 }, t: 12, h: "Des pages en étoffe entre deux couvertures rigides." },
   engrenage: { i: { lingot: 1, cuivre: 1 }, t: 12, h: "Du cuivre façonné par un outil de cuivre." },
   mecanisme: { i: { engrenage: 2, meuble: 1 }, t: 18, h: "Des roues dentées dans un beau coffre de bois." },
@@ -49,7 +49,7 @@ const BAT = {
   liniere: { n: "Champ de lin", sur: "plaine", p: "fibre", v: 0.26, c: { bois: 20, outil: 2 }, tech: "tressage", d: "Produit de la fibre." },
   atelier: { n: "Atelier", sur: "plaine", c: { planche: 10, pierre: 12 }, tech: "etabli", d: "Fabrique tout seul la recette de ton choix." },
   entrepot: { n: "Entrepôt", sur: "plaine", c: { planche: 12, pierre: 15 }, tech: "entreposage", d: "Augmente le stockage de chaque ressource." },
-  ecole: { n: "École", sur: "plaine", p: "savoir", v: 0.12, c: { planche: 15, outil: 4 }, tech: "transmission", d: "Produit du savoir." },
+  ecole: { n: "École", sur: "plaine", p: "savoir", v: 0.06, c: { planche: 15, outil: 4 }, tech: "transmission", d: "Produit du savoir." },
   glaisiere: { n: "Glaisière", sur: "argile", p: "argile", v: 0.24, c: { planche: 10, pierre: 15 }, tech: "terrecuite", d: "Produit de l’argile." },
   mine: { n: "Mine", sur: "montagne", p: "minerai", v: 0.18, c: { planche: 20, outil: 8, bloc: 4 }, tech: "prospection", d: "Produit du minerai de cuivre." },
   quai: { n: "Quai de pêche", sur: "eau", p: "vivres", v: 0.34, c: { planche: 14, corde: 4 }, tech: "peche", d: "Produit des vivres sur le lac." },
@@ -94,8 +94,48 @@ const TECH = {
   expeditions: { n: "Expéditions", a: 3, s: 2740, r: ["cartographie", "roues"], d: "Révèle le quatrième et dernier cercle de terres." },
   vapeur: { n: "Machine à vapeur", a: 3, s: 3240, r: ["metallurgie", "roues"], d: "Ateliers et mines +25 %." },
   merveilles: { n: "Merveilles", a: 3, s: 4680, r: ["foyer", "vapeur"], d: "Débloque trois bâtiments uniques et spectaculaires." },
-  automates: { n: "Automates", a: 3, s: 6480, r: ["vapeur", "savoirfaire"], d: "Un poste sans colon produit quand même à moitié." }
+  automates: { n: "Automates", a: 3, s: 6480, r: ["vapeur", "savoirfaire"], d: "Un poste sans colon produit quand même à moitié." },
+  defrichage: { n: "Défrichage", a: 1, v: 1, s: 120, r: ["haches", "taille"], d: "Transforme une forêt en plaine et donne du bois. La forêt est perdue, et ses bonus avec." },
+  reboisement: { n: "Reboisement", a: 1, v: 2, s: 150, r: ["defrichage", "irrigation"], d: "Replante des arbres : une plaine redevient forêt, mais il faut attendre que les arbres poussent avant de scier." },
+  sylviculture: { n: "Sylviculture", a: 2, v: 2, s: 700, r: ["reboisement", "savoirfaire"], d: "Les forêts repoussent deux fois plus vite et portent 50 % de bois en plus." }
 };
+const TOBJ = {
+  tressage: { bois: 40 },
+  eclaireurs: { vivres: 30, planche: 6 },
+  entreposage: { planche: 14 },
+  transmission: { planche: 16, outil: 4 },
+  haches: { outil: 10 },
+  terrecuite: { pierre: 60, outil: 10 },
+  peche: { corde: 15, panier: 8 },
+  taille: { pierre: 80, outil: 15 },
+  intendance: { planche: 40, panier: 15 },
+  marches: { corde: 15, panier: 12 },
+  conseil: { planche: 50, corde: 12 },
+  urbanisme: { planche: 60, bloc: 12 },
+  irrigation: { planche: 40, corde: 20 },
+  jardins: { poterie: 20, panier: 12 },
+  foyers: { brique: 30 },
+  defrichage: { outil: 30, corde: 15 },
+  charpentiers: { planche: 70, corde: 25 },
+  cartographie: { corde: 30, panier: 25 },
+  meunerie: { toile: 12, bloc: 20 },
+  reboisement: { panier: 30, poterie: 25 },
+  prospection: { bloc: 20, outil: 25 },
+  comptoir: { poterie: 60, panier: 40 },
+  corporation: { meuble: 50, cuivre: 30 },
+  savoirfaire: { livre: 25, cuivre: 15 },
+  metallurgie: { brique: 70, lingot: 20 },
+  sylviculture: { panier: 80, poterie: 60 },
+  roues: { planche: 200, cuivre: 20 },
+  forgeage: { brique: 100, lingot: 50 },
+  foyer: { bloc: 90, brique: 110, meuble: 35 },
+  grues: { charrette: 50, engrenage: 60 },
+  expeditions: { charrette: 60, lanterne: 80, toile: 100 },
+  vapeur: { lingot: 180, engrenage: 70 },
+  merveilles: { livre: 160, verre: 160, engrenage: 90 },
+  automates: { mecanisme: 80, chaudiere: 60 }
+};
+const techVisible = (s, k) => !(TECH[k].v > s.vallee);
 const VOC = { artisans: ["Artisans", "Ateliers +40 %"], batisseurs: ["Bâtisseurs", "Constructions et améliorations −20 %"], savants: ["Savants", "Savoir +40 %"], recolteurs: ["Récolteurs", "Récoltes +20 %"] };
 const HDV = ["Campement", "Maison commune", "Halle en bois", "Mairie en pierre", "Hôtel de ville", "Grand hôtel de ville", "Palais des Braises"], HMAX = 6;
 const FOYER = [{ bois: 60, planche: 12 }, { bois: 220, pierre: 140, planche: 35, outil: 14 }, { bois: 900, pierre: 800, bloc: 50, corde: 40, brique: 35 }, { pierre: 3e3, argile: 1500, brique: 150, lingot: 70, meuble: 60 }, { argile: 7e3, minerai: 5e3, lingot: 220, lanterne: 130, meuble: 130, toile: 200 }, { bois: 14e3, minerai: 14e3, ragout: 350, cuivre: 250, charrette: 150, toile: 350 }];
@@ -108,35 +148,35 @@ const ENVIES = [
   ["Dans Recettes, essaie bois + pierre", (s) => s.rec.outil, 8],
   ["Construis une cabane", (s) => aBat(s, "cabane"), 8],
   ["Accueille un 5e colon", (s) => s.pop >= 5, 8],
-  ["Améliore l’hôtel de ville au niveau 2", (s) => s.foyer >= 1, 10],
-  ["Construis un atelier et choisis sa recette", (s) => s.tuiles.some((t) => t.b === "atelier" && t.r), 12],
-  ["Envoie des éclaireurs", (s) => s.tech.eclaireurs, 10],
-  ["Trouve comment faire de la corde", (s) => s.rec.corde, 12],
-  ["Construis un entrepôt", (s) => aBat(s, "entrepot"), 15],
-  ["Améliore un bâtiment au niveau 2", (s) => s.tuiles.some((t) => t.l >= 2), 15],
-  ["Ouvre une école", (s) => aBat(s, "ecole"), 15],
-  ["Atteins 10 colons", (s) => s.pop >= 10, 20],
-  ["Découvre la brique", (s) => s.rec.brique, 25],
-  ["Livre ta première commande", (s) => s.livre >= 1, 20],
-  ["Compose un premier quartier", (s) => quartiers(s).length >= 1, 30],
-  ["Donne une vocation à ta colonie", (s) => !!s.voc, 20],
-  ["Ouvre une mine", (s) => aBat(s, "mine"), 30],
-  ["Fonds ton premier lingot", (s) => s.rec.lingot, 30],
-  ["Obtiens +50 % de voisinage sur un bâtiment", (s) => s.tuiles.some((t, i) => t.b && bonus(s, i, t.b, t) >= 50), 40],
-  ["Découvre 15 recettes", (s) => Object.keys(s.rec).length >= 15, 50],
-  ["Monte l’hôtel de ville au niveau 5", (s) => s.foyer >= 4, 100],
-  ["Monte un bâtiment au niveau 7", (s) => s.tuiles.some((t) => t.l >= 7), 120],
-  ["Réunis 4 quartiers en même temps", (s) => quartiers(s).length >= 4, 120],
-  ["Livre 25 commandes", (s) => s.livre >= 25, 150],
-  ["Découvre les 22 recettes", (s) => Object.keys(s.rec).length >= 22, 150],
-  ["Bâtis une merveille", (s) => merveilles(s) >= 1, 200],
-  ["Atteins 50 colons", (s) => s.pop >= 50, 250],
-  ["Réunis les 8 quartiers", (s) => quartiers(s).length >= 8, 400],
-  ["Monte un bâtiment au niveau 10", (s) => s.tuiles.some((t) => t.l >= 10), 400],
-  ["Bâtis trois merveilles", (s) => merveilles(s) >= 3, 500],
-  ["Aie deux hôtels de ville au niveau 5", (s) => foyers(s) >= 2, 600],
-  ["Aie trois hôtels de ville au niveau 5", (s) => foyers(s) >= 3, 1e3],
-  ["Bâtis les neuf merveilles", (s) => merveilles(s) >= 9, 2e3],
+  ["Améliore l’hôtel de ville au niveau 2", (s) => s.foyer >= 1, 8],
+  ["Construis un atelier et choisis sa recette", (s) => s.tuiles.some((t) => t.b === "atelier" && t.r), 8],
+  ["Envoie des éclaireurs", (s) => s.tech.eclaireurs, 8],
+  ["Trouve comment faire de la corde", (s) => s.rec.corde, 8],
+  ["Construis un entrepôt", (s) => aBat(s, "entrepot"), 9],
+  ["Améliore un bâtiment au niveau 2", (s) => s.tuiles.some((t) => t.l >= 2), 9],
+  ["Ouvre une école", (s) => aBat(s, "ecole"), 9],
+  ["Atteins 10 colons", (s) => s.pop >= 10, 12],
+  ["Découvre la brique", (s) => s.rec.brique, 15],
+  ["Livre ta première commande", (s) => s.livre >= 1, 12],
+  ["Compose un premier quartier", (s) => quartiers(s).length >= 1, 18],
+  ["Donne une vocation à ta colonie", (s) => !!s.voc, 12],
+  ["Ouvre une mine", (s) => aBat(s, "mine"), 18],
+  ["Fonds ton premier lingot", (s) => s.rec.lingot, 18],
+  ["Obtiens +50 % de voisinage sur un bâtiment", (s) => s.tuiles.some((t, i) => t.b && bonus(s, i, t.b, t) >= 50), 24],
+  ["Découvre 15 recettes", (s) => Object.keys(s.rec).length >= 15, 30],
+  ["Monte l’hôtel de ville au niveau 5", (s) => s.foyer >= 4, 60],
+  ["Monte un bâtiment au niveau 7", (s) => s.tuiles.some((t) => t.l >= 7), 72],
+  ["Réunis 4 quartiers en même temps", (s) => quartiers(s).length >= 4, 72],
+  ["Livre 25 commandes", (s) => s.livre >= 25, 90],
+  ["Découvre les 22 recettes", (s) => Object.keys(s.rec).length >= 22, 90],
+  ["Bâtis une merveille", (s) => merveilles(s) >= 1, 120],
+  ["Atteins 50 colons", (s) => s.pop >= 50, 150],
+  ["Réunis les 8 quartiers", (s) => quartiers(s).length >= 8, 240],
+  ["Monte un bâtiment au niveau 10", (s) => s.tuiles.some((t) => t.l >= 10), 240],
+  ["Bâtis trois merveilles", (s) => merveilles(s) >= 3, 300],
+  ["Aie deux hôtels de ville au niveau 5", (s) => foyers(s) >= 2, 360],
+  ["Aie trois hôtels de ville au niveau 5", (s) => foyers(s) >= 3, 600],
+  ["Bâtis les neuf merveilles", (s) => merveilles(s) >= 9, 1200],
   ["Bâtis le Palais des Braises dans les trois vallées", (s) => colonies(s).filter((c) => c.foyer >= HMAX).length >= 3, 3e3]
 ];
 const DIR = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
@@ -212,8 +252,9 @@ for (let k = 1; k <= 4; k++) {
     r += e;
   }
 }
+const PLAINES = [17, 29, 47];
 const VALLEES = [["Vallée des Braises", 0], ["Vallée des Brumes", 7], ["Vallée des Cimes", 9]];
-function vallee(n) {
+function vallee(n, terre) {
   var _a;
   let g = ((_a = VALLEES[n]) == null ? void 0 : _a[1]) || 0;
   const T = [...TERR];
@@ -224,7 +265,8 @@ function vallee(n) {
       [T[i], T[j]] = [T[j], T[i]];
     }
   }
-  CARTE.forEach((c, i) => c.t = T[i]);
+  if (!n) for (const i of PLAINES) T[i] = "plaine";
+  CARTE.forEach((c, i) => c.t = (terre == null ? void 0 : terre[i]) || T[i]);
 }
 vallee(0);
 const VOIS = CARTE.map((c) => DIR.map(([d, e]) => CARTE.findIndex((x) => x.q === c.q + d && x.r === c.r + e)).filter((i) => i >= 0));
@@ -282,11 +324,11 @@ function quartiers(s) {
   return qRes;
 }
 const aQ = (s, k) => quartiers(s).includes(k);
-const PARF = { recolte: ["Récolte", "+5 % sur toutes les récoltes"], atelier: ["Fabrication", "+5 % dans les ateliers"], savoir: ["Étude", "+5 % de savoir"], voisin: ["Bon voisinage", "+10 % sur les bonus de voisinage"], stock: ["Rangement", "+40 de stockage"], logis: ["Hospitalité", "+2 places"] };
+const PARF = { recolte: ["Récolte", "+5 % sur toutes les récoltes"], atelier: ["Fabrication", "+5 % dans les ateliers"], savoir: ["Étude", "+5 % de savoir"], voisin: ["Bon voisinage", "+10 % sur les bonus de voisinage"], stock: ["Rangement", "+25 de stockage"], logis: ["Hospitalité", "+2 places"] };
 const parf = (s, k) => {
   var _a;
   return ((_a = s.parf) == null ? void 0 : _a[k]) || 0;
-}, coutParf = (s, k) => 3 + 2 * parf(s, k), coutParfS = (s, k) => 150 * (1 + parf(s, k));
+}, coutParf = (s, k) => 3 + 2 * parf(s, k), coutParfS = (s, k) => 300 * (1 + parf(s, k));
 const val = (k) => REC[k] ? Object.entries(REC[k].i).reduce((n, [x, q]) => n + q * val(x), 0) + REC[k].t * 0.4 : { argile: 1.5, fibre: 1.2, minerai: 2 }[k] || 1;
 const multCmd = (s) => {
   let m = 1;
@@ -298,9 +340,9 @@ const multCmd = (s) => {
 };
 function commande(s, pris = []) {
   const L = Object.keys(REC).filter((k2) => s.rec[k2] && !pris.includes(k2)), k = L[(s.tir = (s.tir || 0) + 1) * 7 % L.length] || "planche", v = 60 * 1.07 ** Math.min(s.livre, 45), q = Math.max(2, Math.min(Math.round(v / val(k)), Math.floor(cap(s) * 0.6)));
-  return { k, q, s: Math.round(q * val(k) * 0.22) + 6, r: 1 + Math.floor(s.livre / 12) };
+  return { k, q, s: Math.round(q * val(k) * 0.14) + 4, r: 1 + Math.floor(s.livre / 12) };
 }
-const PRIMES = { renom: ["Du renom", (s) => Math.round((5 + s.livre / 8) * multCmd(s))], savoir: ["Du savoir", (s) => Math.round((80 + s.livre * 6) * multCmd(s))], chantier: ["Un coup de main", () => 1], stock: ["Un convoi de matières premières", () => 50] };
+const PRIMES = { renom: ["Du renom", (s) => Math.round((5 + s.livre / 8) * multCmd(s))], savoir: ["Du savoir", (s) => Math.round((60 + s.livre * 4) * multCmd(s))], chantier: ["Un coup de main", () => 1], stock: ["Un convoi de matières premières", () => 50] };
 const texPrime = (s, k) => {
   const n = PRIMES[k][1](s);
   return { renom: `+${n} renom`, savoir: `+${n} savoir`, chantier: "ta prochaine amélioration à moitié prix", stock: `+${n} % du stockage en bois, vivres, pierre et fibre` }[k];
@@ -317,8 +359,8 @@ function majCmd(s) {
   if (!s.spe && s.livre >= ((_a = s.speA) != null ? _a : s.speA = s.livre + 4) && Object.keys(s.rec).length > 3) s.spe = grande(s);
   while (s.cmd.length < 3) s.cmd.push(commande(s, s.cmd.map((c) => c.k)));
 }
-const PARTAGE = ["run", "total", "parf", "renom", "livre", "tir", "rec", "guide", "astuces", "muet", "recoltes", "exploits", "envie"];
-const DURET = [1, 1.7, 2.6], DURM = [1, 1.3, 1.6];
+const PARTAGE = ["run", "total", "parf", "renom", "livre", "tir", "rec", "guide", "astuces", "muet", "recoltes", "exploits", "envie", "replants"];
+const DURET = [1, 1.5, 2], DURM = [1.5, 1.9, 2.3], DURA = [1.5, 2.6, 2.6, 2], DURO = [1, 1.3, 1.6];
 const CARAC = [{ bois: 1.25, vivres: 1.25, minerai: 0.75 }, { savoir: 1.4, argile: 1.3, fibre: 1.2, pierre: 0.65 }, { minerai: 1.6, pierre: 1.4, bois: 0.7, vivres: 0.75 }];
 const carac = (s, k) => {
   var _a;
@@ -343,7 +385,15 @@ function arrivages(s, now) {
   }
   return L;
 }
-const coutTech = (s, k) => Math.round(TECH[k].s * DURET[s.vallee] / 5) * 5;
+const coutTech = (s, k) => k === "etabli" ? 12 : Math.round(TECH[k].s * DURA[TECH[k].a] * DURET[s.vallee] / 5) * 5;
+const BASE2 = { comptoir: ["bois", "fibre"], corporation: ["bois", "pierre"], savoirfaire: ["fibre", "bois"], metallurgie: ["argile", "minerai"], sylviculture: ["vivres", "fibre"], roues: ["bois", "pierre"], forgeage: ["pierre", "minerai"], foyer: ["pierre", "argile"], grues: ["bois", "minerai"], expeditions: ["vivres", "bois"], vapeur: ["minerai", "argile"], merveilles: ["pierre", "argile"], automates: ["minerai", "fibre"] };
+const objTech = (s, k) => {
+  const c = {};
+  for (const x of BASE2[k] || []) c[x] = Math.ceil((TECH[k].a > 2 ? 450 : 250) * DURO[s.vallee]);
+  for (const x in TOBJ[k] || {}) c[x] = Math.ceil(TOBJ[k][x] * DURO[s.vallee]);
+  return c;
+};
+const techPrete = (s, k) => !s.tech[k] && techVisible(s, k) && TECH[k].r.every((r) => s.tech[r]) && s.savoir >= coutTech(s, k) && peut(s, objTech(s, k));
 const coutFoyer = (s, n = s.foyer) => {
   const c = {};
   for (const k in FOYER[n]) c[k] = Math.round(FOYER[n][k] * DURM[s.vallee]);
@@ -365,7 +415,7 @@ function voyage(s, v) {
   else delete n[k];
   n.autres = autres;
   n.vallee = v;
-  vallee(v);
+  vallee(v, n.terre);
   return n;
 }
 const somme = (s, f) => colonies(s).reduce((n, c) => n + c.tuiles.reduce((m, t) => m + (t.b ? f(t) : 0), 0), 0);
@@ -380,6 +430,7 @@ const EXPL = {
   rec: ["Inventeur", "recettes découvertes", (s) => Object.keys(s.rec).length, [5, 10, 16, 22]],
   parf: ["Perfectionniste", "perfectionnements", (s) => Object.values(s.parf).reduce((a2, b) => a2 + b, 0), [5, 20, 50, 100, 200]],
   foyer: ["Premier magistrat", "niveaux d’hôtel de ville, toutes vallées", (s) => colonies(s).reduce((n, c) => n + c.foyer + 1, 0), [2, 4, 7, 14, 21]],
+  foret: ["Ami des forêts", "cases reboisées", (s) => s.replants || 0, [1, 5, 12, 25]],
   merv: ["Légende", "merveilles", merveilles, [1, 3, 6, 9]]
 };
 const rang = (s, k) => {
@@ -387,7 +438,7 @@ const rang = (s, k) => {
   return ((_a = s.exploits) == null ? void 0 : _a[k]) || 0;
 }, gainExpl = (s, k) => [2, 5, 12, 25, 50][rang(s, k)];
 const exploitPret = (s, k) => rang(s, k) < EXPL[k][3].length && EXPL[k][2](s) >= EXPL[k][3][rang(s, k)];
-const neuf = (run = 0) => ({ v: 4, run, t: 0, at: Date.now(), pop: 3, savoir: 0, stock: { bois: 30, vivres: 15 }, vu: { bois: 1, vivres: 1 }, rec: { planche: 1 }, essais: {}, tech: {}, tuiles: CARTE.map(() => ({})), file: [], voc: "", foyer: 0, envie: 0, vallee: 0, parf: {}, renom: 0, livre: 0, tir: 0, cmd: [], guide: 0, astuces: {}, total: 0, recoltes: 0, exploits: {}, autres: {} });
+const neuf = (run = 0) => ({ v: 5, run, terre: {}, arbres: {}, plants: {}, defr: 0, replants: 0, t: 0, at: Date.now(), pop: 3, savoir: 0, stock: { bois: 30, vivres: 15 }, vu: { bois: 1, vivres: 1 }, rec: { planche: 1 }, essais: {}, tech: {}, tuiles: CARTE.map(() => ({})), file: [], voc: "", foyer: 0, envie: 0, vallee: 0, parf: {}, renom: 0, livre: 0, tir: 0, cmd: [], guide: 0, astuces: {}, total: 0, recoltes: 0, exploits: {}, autres: {} });
 function migre(s) {
   if (!(s == null ? void 0 : s.v)) return null;
   if (!("guide" in s)) s.guide = 99;
@@ -420,12 +471,22 @@ function migre(s) {
     delete t.ch;
     delete t.prix;
   }
-  vallee(s.vallee);
+  for (const v in s.autres) for (const k of ["terre", "arbres", "plants"]) s.autres[v][k] = s.autres[v][k] || {};
+  if (s.v < 5) {
+    s.v = 5;
+    if (s.t) s.nouv = 1;
+    for (const c2 of colonies(s)) for (const t of c2.tuiles) if (t.b) t.anc = t.l;
+    const c = s.vallee === 0 ? s : s.autres[0];
+    if (c) {
+      for (const i of PLAINES) if (c.tuiles[i].b === "scierie") c.terre[i] = "foret";
+    }
+  }
+  vallee(s.vallee, s.terre);
   return s;
 }
 const anneau = (s) => s.tech.expeditions ? 4 : s.tech.cartographie ? 3 : s.tech.eclaireurs ? 2 : 1;
 const saison = (s) => Math.floor(s.t / DUREE) % 4;
-const cap = (s) => 80 + (s.tech.entreposage ? 20 : 0) + s.tuiles.reduce((a2, t) => a2 + (t.b === "entrepot" ? 60 * t.l : 0), 0) + 40 * parf(s, "stock");
+const cap = (s) => 80 + (s.tech.entreposage ? 20 : 0) + s.tuiles.reduce((a2, t) => a2 + (t.b === "entrepot" ? 45 * t.l : 0), 0) + 25 * parf(s, "stock");
 const loge = (s, i) => {
   const t = s.tuiles[i];
   return t.b !== "cabane" ? 0 : Math.max(1, 2 * t.l + 1 - totGene(s, i, "cabane") + (s.tech.foyers ? 1 : 0) + VOIS[i].reduce((n, j) => n + (s.tuiles[j].b === "jardin" ? Math.min(5, s.tuiles[j].l) : 0), 0));
@@ -451,8 +512,8 @@ const donne = (s, k, n) => {
   if (n > 0) s.vu[k] = 1;
 };
 const EXTRA = [null, { outil: 4 }, { outil: 8, corde: 6 }, { brique: 12, bloc: 8 }, { brique: 25, meuble: 8 }, { brique: 80, cuivre: 30 }, { verre: 90, lanterne: 45 }, { engrenage: 90, livre: 75 }, { mecanisme: 90, chaudiere: 80 }, { automate: 110, vitrail: 120 }];
-function cout(s, b, l = 0) {
-  const B = BAT[b], c = {}, m = (l || B.mer ? DURM[s.vallee] : 1) * (s.voc === "batisseurs" ? 0.8 : 1) * (l || B.mer ? 1 - 0.1 * ((s.tech.charpentiers ? 1 : 0) + (s.tech.corporation ? 1 : 0) + (s.tech.grues ? 1 : 0)) : 1);
+function cout(s, b, l = 0, n = nombre(s, b)) {
+  const B = BAT[b], c = {}, m = (l || B.mer ? DURM[s.vallee] : (1 + 0.5 * n) * (1 + 0.6 * s.foyer)) * (s.voc === "batisseurs" ? 0.8 : 1) * (l || B.mer ? 1 - 0.1 * ((s.tech.charpentiers ? 1 : 0) + (s.tech.corporation ? 1 : 0) + (s.tech.grues ? 1 : 0)) : 1);
   const brut = 1.9 ** Math.min(l, 4) * 2.7 ** Math.max(0, l - 4), fin = 1.65 ** l, base = __spreadValues({}, B.c);
   if (l >= 2) for (const k of ["bois", "pierre"]) base[k] = Math.max(base[k] || 0, 12);
   if (l >= 5) {
@@ -492,11 +553,53 @@ const rend = (s, don, c = {}) => {
   for (const k in don || {}) if (don[k] > (c[k] || 0)) donne(s, k, don[k] - (c[k] || 0));
 };
 const coutColon = (s) => {
-  const n = s.pop - 3, c = { vivres: Math.round(10 + 5 * n ** 1.2) };
+  const n = s.pop - 3, c = { vivres: Math.round(10 + 7 * n ** 1.25) };
   if (s.pop >= 15) c.ragout = s.pop - 12;
   return c;
 };
-const multSavoir = (s) => (s.voc === "savants" ? 1.4 : 1) * (aQ(s, "savant") ? 1.2 : 1) * (1 + 0.05 * parf(s, "savoir")) * (s.tuiles.some((t) => t.b === "observatoire" && t.l) ? 1.4 : 1);
+const multSavoir = (s) => (s.vallee === 2 ? 1 + ECO[palier(s)].s : 1) * (s.voc === "savants" ? 1.4 : 1) * (aQ(s, "savant") ? 1.2 : 1) * (1 + 0.05 * parf(s, "savoir")) * (s.tuiles.some((t) => t.b === "observatoire" && t.l) ? 1.4 : 1);
+const vivante = (s) => s.vallee === 2, arbre = (s, i) => {
+  var _a, _b;
+  return (_b = (_a = s.arbres) == null ? void 0 : _a[i]) != null ? _b : 1;
+}, MUR = 0.4;
+const boisMax = (s) => s.tech.sylviculture ? 750 : 500;
+const coupe = (s, i) => [i, ...VOIS[i].filter((j) => {
+  var _a;
+  return CARTE[j].t === "foret" && CARTE[j].a <= anneau(s) && !s.tuiles[j].b && !((_a = s.plants) == null ? void 0 : _a[j]);
+})];
+const debout = (s, i) => coupe(s, i).reduce((n, j) => n + arbre(s, j), 0) * boisMax(s);
+const PRESSION = { mine: 4, carriere: 3, glaisiere: 3, forge: 6, atelier: 2, scierie: 1 }, SOIN = { jardin: 3, moulin: 2, quai: 1 };
+const ecoDetail = (s) => {
+  let f = 0, b = 0, p = 0;
+  CARTE.forEach((c, i) => {
+    const t = s.tuiles[i];
+    if (c.t === "foret") f += (t.b ? 3 : 7) * arbre(s, i);
+    if (SOIN[t.b]) b += SOIN[t.b] * (1 + 0.2 * (t.l - 1));
+    if (PRESSION[t.b]) p += PRESSION[t.b] * (1 + 0.15 * (t.l - 1));
+  });
+  return { base: 25, forets: Math.round(f), soin: Math.round(b), pression: Math.round(p) };
+};
+const equilibre = (s) => {
+  const e = ecoDetail(s);
+  return Math.max(0, Math.min(100, e.base + e.forets + e.soin - e.pression));
+};
+const ECO = [{ n: "Nature épuisée", r: 0.5, c: 0, s: 0 }, { n: "Nature fragile", r: 1, c: 0, s: 0 }, { n: "Bel équilibre", r: 1.25, c: 0.1, s: 0.05 }, { n: "Nature florissante", r: 1.5, c: 0.25, s: 0.15 }];
+const palier = (s) => {
+  const e = equilibre(s);
+  return e < 25 ? 0 : e < 50 ? 1 : e < 75 ? 2 : 3;
+};
+const repousse = (s, i) => {
+  var _a;
+  return 1 / 28800 * ECO[palier(s)].r * (((_a = s.plants) == null ? void 0 : _a[i]) ? 3 : 1) * (s.tech.sylviculture ? 2 : 1);
+};
+const coutDefr = (s) => ({ outil: Math.ceil((10 + 5 * (s.defr || 0)) * DURO[s.vallee]), corde: Math.ceil((4 + 2 * (s.defr || 0)) * DURO[s.vallee]) });
+const coutPlant = (s) => ({ panier: 12, vivres: 60 });
+const defrichable = (s, i) => !!s.tech.defrichage && CARTE[i].t === "foret" && !s.tuiles[i].b && CARTE[i].a <= anneau(s);
+const plantable = (s, i) => !!s.tech.reboisement && !s.tuiles[i].b && CARTE[i].a <= anneau(s) && (CARTE[i].t === "plaine" || CARTE[i].t === "foret" && arbre(s, i) < 0.6 && !s.plants[i]);
+const mure = (s, b, i) => {
+  var _a;
+  return b !== "scierie" || !vivante(s) || arbre(s, i) >= MUR && !((_a = s.plants) == null ? void 0 : _a[i]);
+};
 function vitesse(s, t) {
   const B = BAT[t.b], P = postes(t);
   if (!P) return 0;
@@ -510,12 +613,12 @@ function vitesse(s, t) {
   }
   m *= B.v * carac(s, B.p);
   if (t.b === "ecole") return m * multSavoir(s) * (S === 3 ? 1.25 : 1);
-  if (t.b === "scierie") m *= (T.haches ? 1.3 : 1) * (S === 2 ? 1.25 : 1) * (aQ(s, "bois") ? 1.2 : 1);
-  else if (t.b === "potager" || t.b === "liniere") m *= (T.irrigation ? 1.3 : 1) * (S === 0 ? 1.25 : 1) * (aQ(s, "ferme") ? 1.2 : 1);
-  else m *= (S === 1 ? 1.25 : 1) * (t.b === "carriere" && T.taille ? 1.3 : 1) * (t.b === "mine" && T.vapeur ? 1.25 : 1) * (t.b === "glaisiere" ? aQ(s, "potiers") ? 1.3 : 1 : t.b !== "quai" && aQ(s, "mines") ? 1.25 : 1);
+  if (t.b === "scierie") m *= (vivante(s) && debout(s, i) < 3 ? 0.15 : 1) * (T.haches ? 1.3 : 1) * (S === 2 ? 1.25 : 1) * (aQ(s, "bois") ? 1.2 : 1);
+  else if (t.b === "potager" || t.b === "liniere") m *= (T.irrigation ? 1.3 : 1) * (S === 0 ? 1.25 : 1) * (aQ(s, "ferme") ? 1.2 : 1) * (vivante(s) ? 1 + ECO[palier(s)].c : 1);
+  else m *= (S === 1 ? 1.25 : 1) * (t.b === "quai" && vivante(s) ? 1 + ECO[palier(s)].c : 1) * (t.b === "carriere" && T.taille ? 1.3 : 1) * (t.b === "mine" && T.vapeur ? 1.25 : 1) * (t.b === "glaisiere" ? aQ(s, "potiers") ? 1.3 : 1 : t.b !== "quai" && aQ(s, "mines") ? 1.25 : 1);
   return m * (T.roues ? 1.2 : 1) * (s.voc === "recolteurs" ? 1.2 : 1) * liens(s) * (1 + 0.05 * parf(s, "recolte"));
 }
-const capSavoir = (s) => (cap(s) - 60) * 10;
+const capSavoir = (s) => (cap(s) - 60) * 10 + s.tuiles.reduce((n, t) => n + (t.b === "ecole" ? 500 * t.l : 0), 0);
 const produit = (t) => {
   var _a;
   return t.b === "atelier" ? t.r : (_a = BAT[t.b]) == null ? void 0 : _a.p;
@@ -529,12 +632,33 @@ function pas(s, dt, dit) {
   const CS = capSavoir(s), sv = (n) => {
     s.savoir += Math.max(0, Math.min(n, CS - s.savoir));
   };
-  sv(0.1 * dt * multSavoir(s));
+  sv(0.03 * dt * multSavoir(s));
   majCmd(s);
-  for (const t of s.tuiles) {
+  if (vivante(s)) {
+    for (const i in s.arbres) if ((s.arbres[i] += repousse(s, i) * dt) >= 1) {
+      delete s.arbres[i];
+      delete s.plants[i];
+    }
+  }
+  for (let i = 0; i < s.tuiles.length; i++) {
+    const t = s.tuiles[i];
+    if (!t.b) continue;
     const v = vitesse(s, t) * dt;
     if (!v) continue;
     let n = Math.min(v, capBat(t) - (t.q || 0));
+    if (t.b === "scierie" && vivante(s) && n > 0) {
+      let q = n;
+      const M = boisMax(s);
+      for (const j of coupe(s, i).sort((x, y) => arbre(s, y) - arbre(s, x))) {
+        const p = Math.min(q, arbre(s, j) * M);
+        if (p > 0) {
+          s.arbres[j] = arbre(s, j) - p / M;
+          q -= p;
+        }
+        if (q <= 1e-9) break;
+      }
+      n = Math.max(n - q, Math.min(n, v * 0.15));
+    }
     if (t.b === "atelier") {
       const I = REC[t.r].i;
       for (const k in I) n = Math.min(n, (a(s, k) - C * RESERVE) / I[k]);
@@ -569,9 +693,10 @@ function avance(s, sec, dit) {
 const J = {
   batir(s, i, b) {
     const B = BAT[b], c = cout(s, b), t = s.tuiles[i];
-    if (t.b || complet(s, b) || CARTE[i].t !== B.sur || CARTE[i].a > anneau(s) || B.tech && !s.tech[B.tech] || B.mer && (s.tuiles.some((t2) => t2.b === b) || !pretMerv(s, b)) || !B.mer && !peut(s, c)) return;
+    if (t.b || complet(s, b) || !mure(s, b, i) || CARTE[i].t !== B.sur || CARTE[i].a > anneau(s) || B.tech && !s.tech[B.tech] || B.mer && (s.tuiles.some((t2) => t2.b === b) || !pretMerv(s, b)) || !B.mer && !peut(s, c)) return;
     if (!B.mer) paie(s, c);
     const n = { b, l: B.mer ? 0 : 1, w: 0 };
+    if (!B.mer) n.px = c;
     s.tuiles[i] = n;
     n.w = Math.max(0, Math.min(postes(n), libres(s)));
     return true;
@@ -606,8 +731,8 @@ const J = {
       if (p < s.pop) return;
     }
     for (let l = 0; l < t.l; l++) {
-      const c = cout(s, t.b, l);
-      for (const k in c) donne(s, k, c[k]);
+      const c = l ? cout(s, t.b, l) : t.px || BAT[t.b].c;
+      for (const k in c) donne(s, k, Math.floor(c[k] * (l && l < (t.anc || 0) ? 0.65 : 1)));
     }
     {
       const k = produit(t);
@@ -627,9 +752,35 @@ const J = {
   },
   deplace(s, i, j) {
     const t = s.tuiles[i];
-    if (!t.b || s.tuiles[j].b || CARTE[j].t !== BAT[t.b].sur || CARTE[j].a > anneau(s)) return;
+    if (!t.b || s.tuiles[j].b || CARTE[j].t !== BAT[t.b].sur || !mure(s, t.b, j) || CARTE[j].a > anneau(s)) return;
     s.tuiles[j] = t;
     s.tuiles[i] = {};
+    return true;
+  },
+  defriche(s, i) {
+    const c = coutDefr(s);
+    if (!defrichable(s, i) || !peut(s, c)) return;
+    paie(s, c);
+    const n = Math.round(Math.min(150 * arbre(s, i), Math.max(0, cap(s) - a(s, "bois"))));
+    donne(s, "bois", n);
+    s.defr = (s.defr || 0) + 1;
+    s.terre[i] = "plaine";
+    CARTE[i].t = "plaine";
+    delete s.arbres[i];
+    delete s.plants[i];
+    return { n };
+  },
+  replante(s, i) {
+    const c = coutPlant(s);
+    if (!plantable(s, i) || !peut(s, c)) return;
+    paie(s, c);
+    if (CARTE[i].t !== "foret") {
+      s.terre[i] = "foret";
+      CARTE[i].t = "foret";
+      s.arbres[i] = 0;
+    }
+    s.plants[i] = 1;
+    s.replants = (s.replants || 0) + 1;
     return true;
   },
   specialise(s, i, k) {
@@ -691,7 +842,7 @@ const J = {
   recolte(s, i) {
     const t = s.tuiles[i], k = produit(t);
     if (!k || !(t.q >= 1)) return 0;
-    const n = k === "savoir" ? t.q : Math.min(t.q, cap(s) - a(s, k));
+    const n = Math.min(t.q, k === "savoir" ? capSavoir(s) - s.savoir : cap(s) - a(s, k));
     if (n <= 0) return 0;
     if (k === "savoir") s.savoir += n;
     else donne(s, k, n);
@@ -734,9 +885,9 @@ const J = {
     return true;
   },
   cherche(s, k) {
-    const T = TECH[k];
-    if (s.tech[k] || s.savoir < coutTech(s, k) || !T.r.every((r) => s.tech[r])) return;
+    if (!techPrete(s, k)) return;
     s.savoir -= coutTech(s, k);
+    paie(s, objTech(s, k));
     s.tech[k] = 1;
     return true;
   },
@@ -745,7 +896,7 @@ const J = {
     for (const r in REC) if (Object.keys(REC[r].i).sort().join("+") === p) {
       if (s.rec[r]) return { r, deja: 1 };
       s.rec[r] = 1;
-      s.savoir += 15;
+      s.savoir += 10;
       return { r };
     }
     s.essais[p] = 1;
@@ -785,4 +936,4 @@ const J = {
     return "monte";
   }
 };
-if (typeof module !== "undefined") module.exports = { RES, REC, BAT, TECH, FOYER, CARTE, ENVIES, neuf, pas, avance, J, cap, places, libres, cout, coutColon, postes, a, anneau, peut, NIVMAX, vitesse, migre, quartiers, QUART, TRI, vallee, bonus, donneA, coutParf, PARF, TER, VOIS, capBat, produit, HDV, HMAX, LIMITE, GENE, genes, complet, limite, nombre, charge, envoie, arrivages, carac, niveauMax, pretFoyer, pretMerv, REQF, combien, prixAm, manque, voyage, ouverte, foyers, merveilles, coutTech, coutFoyer, EXPL, exploitPret, VALLEES };
+if (typeof module !== "undefined") module.exports = { coutTechRes: objTech, objTech, techPrete, techVisible, capSavoir, equilibre, ecoDetail, palier, ECO, arbre, debout, coutDefr, coutPlant, defrichable, plantable, RES, REC, BAT, TECH, FOYER, CARTE, ENVIES, neuf, pas, avance, J, cap, places, libres, cout, coutColon, postes, a, anneau, peut, NIVMAX, vitesse, migre, quartiers, QUART, TRI, vallee, bonus, donneA, coutParf, PARF, TER, VOIS, capBat, produit, HDV, HMAX, LIMITE, GENE, genes, complet, limite, nombre, charge, envoie, arrivages, carac, niveauMax, pretFoyer, pretMerv, REQF, combien, prixAm, manque, voyage, ouverte, foyers, merveilles, coutTech, coutFoyer, EXPL, exploitPret, VALLEES };
